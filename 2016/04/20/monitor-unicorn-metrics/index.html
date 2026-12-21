@@ -1,419 +1,263 @@
 <!DOCTYPE html>
-
-
-
-  
-
-
-<html class="theme-next gemini use-motion" lang="zh-Hans">
-<head><meta name="generator" content="Hexo 3.8.0">
+<html lang="zh-CN">
+<head>
   <meta charset="UTF-8">
-<meta http-equiv="X-UA-Compatible" content="IE=edge">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<meta name="theme-color" content="#222">
-
-
-
-
-
-
-
-
-
-<meta http-equiv="Cache-Control" content="no-transform">
-<meta http-equiv="Cache-Control" content="no-siteapp">
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-  
-  
-  <link href="/lib/fancybox/source/jquery.fancybox.css?v=2.1.5" rel="stylesheet" type="text/css">
-
-
-
-
-  
-  
-  
-  
-
-  
-    
-    
-  
-
-  
-
-  
-
-  
-
-  
-
-  
-    
-    
-    <link href="//fonts.googleapis.com/css?family=Lato:300,300italic,400,400italic,700,700italic&subset=latin,latin-ext" rel="stylesheet" type="text/css">
-  
-
-
-
-
-
-
-<link href="/lib/font-awesome/css/font-awesome.min.css?v=4.6.2" rel="stylesheet" type="text/css">
-
-<link href="/css/main.css?v=5.1.4" rel="stylesheet" type="text/css">
-
-
-  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png?v=5.1.4">
-
-
-  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32.png?v=5.1.4">
-
-
-  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16.png?v=5.1.4">
-
-
-  <link rel="mask-icon" href="/images/safari-pinned-tab.svg?v=5.1.4" color="#222">
-
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#222"><meta name="generator" content="Hexo 8.1.2">
 
   <link rel="manifest" href="/images/site.webmanifest">
 
-
-  <meta name="msapplication-config" content="/images/browserconfig.xml">
-
-
-
-  <meta name="keywords" content="unicorn,performance,">
+<link rel="stylesheet" href="/css/main.css">
 
 
 
+<link rel="stylesheet" href="/vendor/fa/css/all.min.css" integrity="sha256-4Lad8m4ZWW1Lgb9+sMVLYEfnIh7BjV1NQMEe79Pviks=" crossorigin="anonymous">
 
+<script class="next-config" data-name="main" type="application/json">{"hostname":"blog.aisa.top","root":"/","images":"/images","scheme":"Gemini","darkmode":false,"version":"8.29.1","exturl":false,"sidebar":{"position":"right","width_expanded":320,"width_dual_column":256,"display":"always","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"default","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":false,"style":null},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"mediumzoom":false,"pangu":false,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":false,"nav":null},"stickytabs":false,"motion":{"enable":false,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.xml","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false}}</script><script src="/js/config.js" defer></script>
 
-  <link rel="alternate" href="/atom.xml" title="Rui's Blog" type="application/atom+xml">
-
-
-
-
-
-
-<meta name="description" content="背景介绍最近用 Grape 重写了一份API，马上要上线了，突然接到boss通知，需要做好应用服务器监控，以便上线遇到突发情况。于是乎从万能的 github 上找到了这个开源的代码：unicron_metrics。用起来还不错，下面给大家介绍一下认识。 是什么unicorn_metrics是采集基于Rack应用服务性能数据的工具, 尤其针对类似Unicorn的多进程服务器，并提供一个对外查看数据的">
-<meta name="keywords" content="unicorn,performance">
+    <meta name="description" content="用 Grape 重写的 API 就要上线了，怎么知道请求有没有排队？这篇记录了用 raindrops 和 Rack 中间件采集 Unicorn 指标的过程。">
 <meta property="og:type" content="article">
 <meta property="og:title" content="如何持续监控 Unicorn 的性能指标">
-<meta property="og:url" content="https://blog.lovecoding.org/2016/04/20/monitor-unicorn-metrics/index.html">
-<meta property="og:site_name" content="Rui&#39;s Blog">
-<meta property="og:description" content="背景介绍最近用 Grape 重写了一份API，马上要上线了，突然接到boss通知，需要做好应用服务器监控，以便上线遇到突发情况。于是乎从万能的 github 上找到了这个开源的代码：unicron_metrics。用起来还不错，下面给大家介绍一下认识。 是什么unicorn_metrics是采集基于Rack应用服务性能数据的工具, 尤其针对类似Unicorn的多进程服务器，并提供一个对外查看数据的">
-<meta property="og:locale" content="zh-Hans">
+<meta property="og:url" content="https://blog.aisa.top/2016/04/20/monitor-unicorn-metrics/index.html">
+<meta property="og:site_name" content="NeoLu">
+<meta property="og:description" content="用 Grape 重写的 API 就要上线了，怎么知道请求有没有排队？这篇记录了用 raindrops 和 Rack 中间件采集 Unicorn 指标的过程。">
+<meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="https://ruby-china-files.b0.upaiyun.com/photo/2016/dd8a1e361cc1a347c5dcc4f2f496c79d.png">
-<meta property="og:updated_time" content="2018-12-11T09:07:31.878Z">
+<meta property="article:published_time" content="2016-04-20T06:24:46.000Z">
+<meta property="article:modified_time" content="2018-12-11T09:07:31.000Z">
+<meta property="article:author" content="NeoLu">
+<meta property="article:tag" content="performance">
+<meta property="article:tag" content="unicorn">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="如何持续监控 Unicorn 的性能指标">
-<meta name="twitter:description" content="背景介绍最近用 Grape 重写了一份API，马上要上线了，突然接到boss通知，需要做好应用服务器监控，以便上线遇到突发情况。于是乎从万能的 github 上找到了这个开源的代码：unicron_metrics。用起来还不错，下面给大家介绍一下认识。 是什么unicorn_metrics是采集基于Rack应用服务性能数据的工具, 尤其针对类似Unicorn的多进程服务器，并提供一个对外查看数据的">
 <meta name="twitter:image" content="https://ruby-china-files.b0.upaiyun.com/photo/2016/dd8a1e361cc1a347c5dcc4f2f496c79d.png">
 
 
-
-<script type="text/javascript" id="hexo.configurations">
-  var NexT = window.NexT || {};
-  var CONFIG = {
-    root: '/',
-    scheme: 'Gemini',
-    version: '5.1.4',
-    sidebar: {"position":"right","display":"post","offset":12,"b2t":false,"scrollpercent":false,"onmobile":false},
-    fancybox: true,
-    tabs: true,
-    motion: {"enable":true,"async":false,"transition":{"post_block":"fadeIn","post_header":"slideDownIn","post_body":"slideDownIn","coll_header":"slideLeftIn","sidebar":"slideUpIn"}},
-    duoshuo: {
-      userId: '0',
-      author: '博主'
-    },
-    algolia: {
-      applicationID: 'U3R6XYWSXC',
-      apiKey: 'a7ecb82336fea79e9ee9bf4e1603b506',
-      indexName: 'blogs',
-      hits: {"per_page":10},
-      labels: {"hits_empty":"我们没有找到任何搜索结果: ${query}","hits_stats":"找到约${hits}条结果(用时${time}ms) "}
-    }
-  };
-</script>
+<link rel="canonical" href="https://blog.aisa.top/2016/04/20/monitor-unicorn-metrics/">
 
 
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://blog.aisa.top/2016/04/20/monitor-unicorn-metrics/","path":"2016/04/20/monitor-unicorn-metrics/","title":"如何持续监控 Unicorn 的性能指标"}</script>
 
-  <link rel="canonical" href="https://blog.lovecoding.org/2016/04/20/monitor-unicorn-metrics/">
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>如何持续监控 Unicorn 的性能指标 | NeoLu</title>
 
 
 
 
 
-  <title>如何持续监控 Unicorn 的性能指标 | Rui's Blog</title>
-  
 
 
 
 
 
-  <script type="text/javascript">
-    var _hmt = _hmt || [];
-    (function() {
-      var hm = document.createElement("script");
-      hm.src = "https://hm.baidu.com/hm.js?9e2a43578d6bfa74755079c7a4f38068";
-      var s = document.getElementsByTagName("script")[0];
-      s.parentNode.insertBefore(hm, s);
-    })();
-  </script>
+<script src="/js/utils.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script>
+
+  <script src="/vendor/search/search.js" integrity="sha256-xFC6PJ82SL9b3WkGjFavNiA9gm5z6UBxWPiu4CYjptg=" crossorigin="anonymous" defer></script>
+<script src="/js/third-party/search/local-search.js" defer></script>
 
 
 
 
+
+
+
+
+
+
+
+
+<link rel="icon" href="/images/neolu.svg" sizes="any" type="image/svg+xml">
+<link rel="stylesheet" href="/css/neolu.css">
+
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+<link rel="alternate" href="/atom.xml" title="NeoLu" type="application/atom+xml">
 </head>
 
-<body itemscope="" itemtype="http://schema.org/WebPage" lang="zh-Hans">
+<body itemscope itemtype="http://schema.org/WebPage">
+  <div class="headband"></div>
 
-  
-  
-    
-  
-
-  <div class="container sidebar-position-right page-post-detail">
-    <div class="headband"></div>
-
-    <header id="header" class="header" itemscope="" itemtype="http://schema.org/WPHeader">
-      <div class="header-inner"><div class="site-brand-wrapper">
-  <div class="site-meta ">
-    
-
-    <div class="custom-logo-site-title">
-      <a href="/" class="brand" rel="start">
-        <span class="logo-line-before"><i></i></span>
-        <span class="site-title">Rui's Blog</span>
-        <span class="logo-line-after"><i></i></span>
-      </a>
-    </div>
-      
-        <p class="site-subtitle"></p>
-      
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-search popup-trigger" aria-label="搜索" role="button">
+      <i class="fa fa-search fa-fw fa-lg"></i>
   </div>
 
-  <div class="site-nav-toggle">
-    <button>
-      <span class="btn-bar"></span>
-      <span class="btn-bar"></span>
-      <span class="btn-bar"></span>
-    </button>
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">NeoLu</p>
+      <i class="logo-line"></i>
+    </a>
+  </div>
+
+  <div class="site-nav-toggle" aria-label="切换导航栏" role="button">
+      <i class="fa fa-ellipsis fa-fw fa-lg"></i>
   </div>
 </div>
 
+
+
 <nav class="site-nav">
-  
-
-  
-    <ul id="menu" class="menu">
-      
-        
-        <li class="menu-item menu-item-home">
-          <a href="/" rel="section">
-            
-              <i class="menu-item-icon fa fa-fw fa-home"></i> <br>
-            
-            首页
-          </a>
-        </li>
-      
-        
-        <li class="menu-item menu-item-about">
-          <a href="/about/" rel="section">
-            
-              <i class="menu-item-icon fa fa-fw fa-user"></i> <br>
-            
-            关于
-          </a>
-        </li>
-      
-        
-        <li class="menu-item menu-item-tags">
-          <a href="/tags/" rel="section">
-            
-              <i class="menu-item-icon fa fa-fw fa-tags"></i> <br>
-            
-            标签
-          </a>
-        </li>
-      
-        
-        <li class="menu-item menu-item-archives">
-          <a href="/archives/" rel="section">
-            
-              <i class="menu-item-icon fa fa-fw fa-archive"></i> <br>
-            
-            归档
-          </a>
-        </li>
-      
-
-      
-        <li class="menu-item menu-item-search">
-          
-            <a href="javascript:;" class="popup-trigger">
-          
-            
-              <i class="menu-item-icon fa fa-search fa-fw"></i> <br>
-            
-            搜索
-          </a>
-        </li>
-      
-    </ul>
-  
-
-  
-    <div class="site-search">
-      
-  
-  <div class="algolia-popup popup search-popup">
-    <div class="algolia-search">
-      <div class="algolia-search-input-icon">
-        <i class="fa fa-search"></i>
-      </div>
-      <div class="algolia-search-input" id="algolia-search-input"></div>
-    </div>
-
-    <div class="algolia-results">
-      <div id="algolia-stats"></div>
-      <div id="algolia-hits"></div>
-      <div id="algolia-pagination" class="algolia-pagination"></div>
-    </div>
-
-    <span class="popup-btn-close">
-      <i class="fa fa-times-circle"></i>
-    </span>
-  </div>
-
-
-
-
-    </div>
-  
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-about"><a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>关于</a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签</a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档</a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
 </nav>
 
 
 
- </div>
-    </header>
 
-    <main id="main" class="main">
-      <div class="main-inner">
-        <div class="content-wrap">
-          <div id="content" class="content">
-            
+  <template id="search-popup-template"><div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="搜索..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
+    </div>
+  </div></template>
+<div class="neolu-support">
+  <span class="neolu-mobile">编程爱好者 · AI 应用 · 数码折腾</span>
+  <a href="https://ifdian.net/a/NeoLu" rel="me noopener" target="_blank"><i class="fa fa-heart" aria-hidden="true"></i>NeoLu 的爱发电主页</a>
+</div>
 
-  <div id="posts" class="posts-expand">
-    
+</header>
 
-  
 
-  
-  
-  
+  <aside class="sidebar">
 
-  <article class="post post-type-normal" itemscope="" itemtype="http://schema.org/Article">
-  
-  
-  
-  <div class="post-block">
-    <link itemprop="mainEntityOfPage" href="https://blog.lovecoding.org/2016/04/20/monitor-unicorn-metrics/">
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
 
-    <span hidden itemprop="author" itemscope="" itemtype="http://schema.org/Person">
-      <meta itemprop="name" content="LuYingRui">
-      <meta itemprop="description" content="">
-      <meta itemprop="image" content="/uploads/avatar.png">
-    </span>
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E8%83%8C%E6%99%AF%E4%BB%8B%E7%BB%8D"><span class="nav-number">1.</span> <span class="nav-text">背景介绍</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%98%AF%E4%BB%80%E4%B9%88"><span class="nav-number">2.</span> <span class="nav-text">是什么</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%A6%82%E4%BD%95%E7%9B%91%E6%8E%A7"><span class="nav-number">3.</span> <span class="nav-text">如何监控</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%9B%91%E6%8E%A7%E6%8C%87%E6%A0%87"><span class="nav-number">4.</span> <span class="nav-text">监控指标</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%9B%91%E6%8E%A7%E6%AD%A5%E9%AA%A4"><span class="nav-number">5.</span> <span class="nav-text">监控步骤</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%AE%9E%E6%97%B6%E7%9B%91%E6%8E%A7%E5%92%8C%E6%8A%A5%E8%AD%A6"><span class="nav-number">6.</span> <span class="nav-text">实时监控和报警</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B0%8F%E7%BB%93"><span class="nav-number">7.</span> <span class="nav-text">小结</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
 
-    <span hidden itemprop="publisher" itemscope="" itemtype="http://schema.org/Organization">
-      <meta itemprop="name" content="Rui's Blog">
-    </span>
-
-    
-      <header class="post-header">
-
-        
-        
-          <h1 class="post-title" itemprop="name headline">如何持续监控 Unicorn 的性能指标</h1>
-        
-
-        <div class="post-meta">
-          <span class="post-time">
-            
-              <span class="post-meta-item-icon">
-                <i class="fa fa-calendar-o"></i>
-              </span>
-              
-                <span class="post-meta-item-text">发表于</span>
-              
-              <time title="创建于" itemprop="dateCreated datePublished" datetime="2016-04-20T14:24:46+08:00">
-                2016-04-20
-              </time>
-            
-
-            
-
-            
-          </span>
-
-          
-
-          
-            
-          
-
-          
-          
-             <span id="/2016/04/20/monitor-unicorn-metrics/" class="leancloud_visitors" data-flag-title="如何持续监控 Unicorn 的性能指标">
-               <span class="post-meta-divider">|</span>
-               <span class="post-meta-item-icon">
-                 <i class="fa fa-eye"></i>
-               </span>
-               
-                 <span class="post-meta-item-text">阅读次数&#58;</span>
-               
-                 <span class="leancloud-visitors-count"></span>
-             </span>
-          
-
-          
-
-          
-
-          
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="NeoLu"
+      src="/images/neolu.svg">
+  <p class="site-author-name" itemprop="name">NeoLu</p>
+  <div class="site-description" itemprop="description">编程爱好者 · AI 应用 · 数码折腾</div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">6</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/tags/">
+        <span class="site-state-item-count">13</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <a href="https://github.com/superiorlu" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;superiorlu" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i>GitHub</a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="mailto:luyingrui518@gmail.com" title="E-Mail → mailto:luyingrui518@gmail.com" rel="noopener me" target="_blank"><i class="fa fa-envelope fa-fw"></i>E-Mail</a>
+      </span>
+  </div>
 
         </div>
+      </div>
+    </div>
+
+
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+
+
+
+<div class="post-block">
+
+
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://blog.aisa.top/2016/04/20/monitor-unicorn-metrics/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/neolu.svg">
+      <meta itemprop="name" content="NeoLu">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="NeoLu">
+      <meta itemprop="description" content="编程爱好者 · AI 应用 · 数码折腾">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="如何持续监控 Unicorn 的性能指标 | NeoLu">
+      <meta itemprop="description" content="用 Grape 重写的 API 就要上线了，怎么知道请求有没有排队？这篇记录了用 raindrops 和 Rack 中间件采集 Unicorn 指标的过程。">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          如何持续监控 Unicorn 的性能指标
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2016-04-20 14:24:46" itemprop="dateCreated datePublished" datetime="2016-04-20T14:24:46+08:00">2016-04-20</time>
+    </span>
+
+  <span class="post-meta-item"><span class="post-meta-item-icon"><i class="fa fa-user" aria-hidden="true"></i></span><a href="/about/" rel="author">NeoLu</a></span>
+
+</div>
+
+            <div class="post-description">用 Grape 重写的 API 就要上线了，怎么知道请求有没有排队？这篇记录了用 raindrops 和 Rack 中间件采集 Unicorn 指标的过程。</div>
+        </div>
       </header>
-    
 
-    
-    
-    
+
+
+
     <div class="post-body" itemprop="articleBody">
-
-      
-      
-
-      
-        <h3 id="背景介绍"><a href="#背景介绍" class="headerlink" title="背景介绍"></a>背景介绍</h3><p>最近用 <a href="https://github.com/ruby-grape/grape" target="_blank" rel="noopener">Grape</a> 重写了一份API，马上要上线了，突然接到boss通知，需要做好应用服务器监控，以便上线遇到突发情况。于是乎从万能的 <a href="https://github.com/" target="_blank" rel="noopener">github</a> 上找到了这个开源的代码：<a href="https://github.com/TheClimateCorporation/unicorn-metrics" target="_blank" rel="noopener">unicron_metrics</a>。用起来还不错，下面给大家介绍一下认识。</p>
+<h3 id="背景介绍"><a href="#背景介绍" class="headerlink" title="背景介绍"></a>背景介绍</h3><p>最近用 <a href="https://github.com/ruby-grape/grape" target="_blank" rel="noopener">Grape</a> 重写了一份API，马上要上线了，突然接到boss通知，需要做好应用服务器监控，以便上线遇到突发情况。于是乎从万能的 <a href="https://github.com/" target="_blank" rel="noopener">github</a> 上找到了这个开源的代码：<a href="https://github.com/TheClimateCorporation/unicorn-metrics" target="_blank" rel="noopener">unicron_metrics</a>。用起来还不错，下面给大家介绍一下认识。</p>
 <h3 id="是什么"><a href="#是什么" class="headerlink" title="是什么"></a>是什么</h3><p><code>unicorn_metrics</code>是采集基于Rack应用服务性能数据的工具, 尤其针对类似Unicorn<br>的多进程服务器，并提供一个对外查看数据的接口。</p>
 <h3 id="如何监控"><a href="#如何监控" class="headerlink" title="如何监控"></a>如何监控</h3><p>通过 <a href="http://raindrops.bogomips.org" target="_blank" rel="noopener">raindrops</a> 来采集<code>Uincorn</code>指标数据，同时通过构建<code>Middleware</code>统计应用中HTTP指标数据。</p>
 <h3 id="监控指标"><a href="#监控指标" class="headerlink" title="监控指标"></a>监控指标</h3><p><code>unicorn_metrics</code>监控指标分2部分：http指标和raindrops指标, 下面介绍各方面的指标：</p>
@@ -493,7 +337,11 @@
 </tr>
 </tbody>
 </table>
-<a id="more"></a> 
+
+
+<span id="more"></span>
+
+
 <h3 id="监控步骤"><a href="#监控步骤" class="headerlink" title="监控步骤"></a>监控步骤</h3><p>1.安装</p>
 <figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">gem <span class="string">'unicorn_metrics'</span>, <span class="symbol">github:</span> <span class="string">'superiorlu/unicorn_metrics'</span></span><br><span class="line">$ bundle</span><br></pre></td></tr></table></figure>
 <p>2.配置unincor_metric.rb</p>
@@ -502,229 +350,39 @@
 <figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># config.ru</span></span><br><span class="line"></span><br><span class="line"> <span class="keyword">require</span> <span class="string">'unicorn_metrics/middleware'</span></span><br><span class="line"> use UnicornMetrics::Middleware</span><br><span class="line"> <span class="comment"># other middleware...</span></span><br><span class="line"> run N::Application</span><br></pre></td></tr></table></figure>
 <p>4.visit <a href="http://localhost:3000/metrics" target="_blank" rel="noopener">http://localhost:3000/metrics</a>, 返回unicorn的各方面的指标。</p>
 <h3 id="实时监控和报警"><a href="#实时监控和报警" class="headerlink" title="实时监控和报警"></a>实时监控和报警</h3><p>由于<code>unicorn_metrics</code>只提供了查看<code>unicorn</code>性能指标的接口，根据业务的需求我们对其进行了修改，使其可以在装有我们 <a href="http://www.oneapm.com/ci/feature.html" target="_blank" rel="noopener">CloudInsight 探针</a> 的服务器上使用 <a href="http://docs-ci.oneapm.com/api/ruby.html" target="_blank" rel="noopener">Cloud Insight Ruby SDK</a> 进行实时回传性能数据，形成dashboard图表同时在服务器出现问题时及时报警。具体数据图表 见下图：</p>
-<p><a href="http://superiorlu.github.io/index.html" target="_blank" rel="noopener"><img src="https://ruby-china-files.b0.upaiyun.com/photo/2016/dd8a1e361cc1a347c5dcc4f2f496c79d.png" alt=""></a></p>
-<p>数据图表组成仪表盘示例: <a href="http://superiorlu.github.io/dashboards.html" target="_blank" rel="noopener">http://superiorlu.github.io/dashboards.html</a></p>
+<p><a href="https://blog.aisa.top/index.html" target="_blank" rel="noopener"><img src="https://ruby-china-files.b0.upaiyun.com/photo/2016/dd8a1e361cc1a347c5dcc4f2f496c79d.png" alt=""></a></p>
+<p>数据图表组成仪表盘示例: <a href="https://blog.aisa.top/dashboards.html" target="_blank" rel="noopener">https://blog.aisa.top/dashboards.html</a></p>
 <p>源码见：<a href="https://github.com/superiorlu/unicorn_metrics" target="_blank" rel="noopener">https://github.com/superiorlu/unicorn_metrics</a></p>
-<h3 id="小结"><a href="#小结" class="headerlink" title="小结"></a>小结</h3><p>本文介绍了使用<code>unicorn_metris</code>对<code>Unicorn</code>进行持续监控。 使用<a href="http://docs-ci.oneapm.com/api/ruby.html" target="_blank" rel="noopener">Cloud Insight Ruby SDK</a>， 不但可以传输性能数据， 还可以传输自定义的业务数据，将数据以图表的展示出来，并根据需求添加相应的报警服务。</p>
+<h3 id="小结"><a href="#小结" class="headerlink" title="小结"></a>小结</h3><p>本文介绍了使用<code>unicorn_metris</code>对<code>Unicorn</code>进行持续监控。 使用<a href="http://docs-ci.oneapm.com/api/ruby.html" target="_blank" rel="noopener">Cloud Insight Ruby SDK</a>， 不但可以传输性能数据， 还可以传输自定义的业务数据，将数据以图表的展示出来，并根据需求添加相应的报警服务。</p>
 
-      
     </div>
-    
-    
-    
 
-    
 
-    
 
-    
+
 
     <footer class="post-footer">
-      
-        <div class="post-tags">
-          
-            <a href="/tags/unicorn/" rel="tag"># unicorn</a>
-          
-            <a href="/tags/performance/" rel="tag"># performance</a>
-          
-        </div>
-      
-
-      
-      
-      
-
-      
-        <div class="post-nav">
-          <div class="post-nav-next post-nav-item">
-            
-              <a href="/2016/02/04/rubycirtic/" rel="next" title="RubyCritic-一款不错的检测代码质量工具">
-                <i class="fa fa-chevron-left"></i> RubyCritic-一款不错的检测代码质量工具
-              </a>
-            
+          <div class="post-tags">
+              <a href="/tags/unicorn/" rel="tag"># unicorn</a>
+              <a href="/tags/performance/" rel="tag"># performance</a>
           </div>
 
-          <span class="post-nav-divider"></span>
 
-          <div class="post-nav-prev post-nav-item">
-            
-              <a href="/2018/12/18/es-bool-query/" rel="prev" title="Elasticsearch bool query小结">
-                Elasticsearch bool query小结 <i class="fa fa-chevron-right"></i>
-              </a>
-            
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/2016/02/04/rubycirtic/" rel="prev" title="RubyCritic-一款不错的检测代码质量工具">
+                  <i class="fa fa-angle-left"></i> RubyCritic-一款不错的检测代码质量工具
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/2018/12/18/es-bool-query/" rel="next" title="Elasticsearch bool query小结">
+                  Elasticsearch bool query小结 <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
           </div>
-        </div>
-      
-
-      
-      
     </footer>
-  </div>
-  
-  
-  
   </article>
-
-
-
-    <div class="post-spread">
-      
-    </div>
-  </div>
-
-
-          </div>
-          
-
-
-          
-
-  
-
-
-
-        </div>
-        
-          
-  
-  <div class="sidebar-toggle">
-    <div class="sidebar-toggle-line-wrap">
-      <span class="sidebar-toggle-line sidebar-toggle-line-first"></span>
-      <span class="sidebar-toggle-line sidebar-toggle-line-middle"></span>
-      <span class="sidebar-toggle-line sidebar-toggle-line-last"></span>
-    </div>
-  </div>
-
-  <aside id="sidebar" class="sidebar">
-    
-    <div class="sidebar-inner">
-
-      
-
-      
-        <ul class="sidebar-nav motion-element">
-          <li class="sidebar-nav-toc sidebar-nav-active" data-target="post-toc-wrap">
-            文章目录
-          </li>
-          <li class="sidebar-nav-overview" data-target="site-overview-wrap">
-            站点概览
-          </li>
-        </ul>
-      
-
-      <section class="site-overview-wrap sidebar-panel">
-        <div class="site-overview">
-          <div class="site-author motion-element" itemprop="author" itemscope="" itemtype="http://schema.org/Person">
-            
-              <img class="site-author-image" itemprop="image" src="/uploads/avatar.png" alt="LuYingRui">
-            
-              <p class="site-author-name" itemprop="name">LuYingRui</p>
-              <p class="site-description motion-element" itemprop="description">Stay hungry, Stay foolish.</p>
-          </div>
-
-          <nav class="site-state motion-element">
-
-            
-              <div class="site-state-item site-state-posts">
-              
-                <a href="/archives/">
-              
-                  <span class="site-state-item-count">5</span>
-                  <span class="site-state-item-name">日志</span>
-                </a>
-              </div>
-            
-
-            
-
-            
-              
-              
-              <div class="site-state-item site-state-tags">
-                <a href="/tags/index.html">
-                  <span class="site-state-item-count">12</span>
-                  <span class="site-state-item-name">标签</span>
-                </a>
-              </div>
-            
-
-          </nav>
-
-          
-            <div class="feed-link motion-element">
-              <a href="/atom.xml" rel="alternate">
-                <i class="fa fa-rss"></i>
-                RSS
-              </a>
-            </div>
-          
-
-          
-            <div class="links-of-author motion-element">
-                
-                  <span class="links-of-author-item">
-                    <a href="https://github.com/superiorlu" target="_blank" title="GitHub">
-                      
-                        <i class="fa fa-fw fa-github"></i>GitHub</a>
-                  </span>
-                
-                  <span class="links-of-author-item">
-                    <a href="mailto:luyingrui518@gmail.com" target="_blank" title="E-Mail">
-                      
-                        <i class="fa fa-fw fa-envelope"></i>E-Mail</a>
-                  </span>
-                
-            </div>
-          
-
-          
-          
-
-          
-          
-
-          
-
-        </div>
-      </section>
-
-      
-      <!--noindex-->
-        <section class="post-toc-wrap motion-element sidebar-panel sidebar-panel-active">
-          <div class="post-toc">
-
-            
-              
-            
-
-            
-              <div class="post-toc-content"><ol class="nav"><li class="nav-item nav-level-3"><a class="nav-link" href="#背景介绍"><span class="nav-number">1.</span> <span class="nav-text">背景介绍</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#是什么"><span class="nav-number">2.</span> <span class="nav-text">是什么</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#如何监控"><span class="nav-number">3.</span> <span class="nav-text">如何监控</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#监控指标"><span class="nav-number">4.</span> <span class="nav-text">监控指标</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#监控步骤"><span class="nav-number">5.</span> <span class="nav-text">监控步骤</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#实时监控和报警"><span class="nav-number">6.</span> <span class="nav-text">实时监控和报警</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#小结"><span class="nav-number">7.</span> <span class="nav-text">小结</span></a></li></ol></div>
-            
-
-          </div>
-        </section>
-      <!--/noindex-->
-      
-
-      
-
-    </div>
-  </aside>
-
-
-        
-      </div>
-    </main>
-
-    <footer id="footer" class="footer">
-      <div class="footer-inner">
-        <div class="copyright">&copy; 2016 &mdash; <span itemprop="copyrightYear">2019</span>
-  <span class="with-love">
-    <i class="fa fa-user"></i>
-  </span>
-  <span class="author" itemprop="copyrightHolder">LuYingRui</span>
-
-  
 </div>
 
 
@@ -732,297 +390,40 @@
 
 
 
+</div>
+  </main>
 
+  <footer class="footer">
+    <div class="footer-inner">
 
-
-        
-
-
-
-
-
-
-
-        
-      </div>
-    </footer>
-
-    
-      <div class="back-to-top">
-        <i class="fa fa-arrow-up"></i>
-        
-      </div>
-    
-
-    
-
+  <div class="copyright">
+    &copy; 2015 –
+    <span itemprop="copyrightYear">2026</span>
+    <span class="with-love">
+      <i class="fa fa-code"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">NeoLu</span>
+  </div>
+  <div class="powered-by">由 <a href="https://hexo.io/" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.js.org/" rel="noopener" target="_blank">NexT.Gemini</a> 强力驱动
   </div>
 
-  
-
-<script type="text/javascript">
-  if (Object.prototype.toString.call(window.Promise) !== '[object Function]') {
-    window.Promise = null;
-  }
-</script>
-
-
-
-
-
-
-
-
-
-  
-
-
-
-
-
-
-
-
-
-
-
-
-  
-  
-    <script type="text/javascript" src="/lib/jquery/index.js?v=2.1.3"></script>
-  
-
-  
-  
-    <script type="text/javascript" src="/lib/fastclick/lib/fastclick.min.js?v=1.0.6"></script>
-  
-
-  
-  
-    <script type="text/javascript" src="/lib/jquery_lazyload/jquery.lazyload.js?v=1.9.7"></script>
-  
-
-  
-  
-    <script type="text/javascript" src="/lib/velocity/velocity.min.js?v=1.2.1"></script>
-  
-
-  
-  
-    <script type="text/javascript" src="/lib/velocity/velocity.ui.min.js?v=1.2.1"></script>
-  
-
-  
-  
-    <script type="text/javascript" src="/lib/fancybox/source/jquery.fancybox.pack.js?v=2.1.5"></script>
-  
-
-
-  
-
-
-  <script type="text/javascript" src="/js/src/utils.js?v=5.1.4"></script>
-
-  <script type="text/javascript" src="/js/src/motion.js?v=5.1.4"></script>
-
-
-
-  
-  
-
-
-  <script type="text/javascript" src="/js/src/affix.js?v=5.1.4"></script>
-
-  <script type="text/javascript" src="/js/src/schemes/pisces.js?v=5.1.4"></script>
-
-
-
-  
-  <script type="text/javascript" src="/js/src/scrollspy.js?v=5.1.4"></script>
-<script type="text/javascript" src="/js/src/post-details.js?v=5.1.4"></script>
-
-
-
-  
-
-
-  <script type="text/javascript" src="/js/src/bootstrap.js?v=5.1.4"></script>
-
-
-
-  
-
-
-  
-
-
-
-
-	
-
-
-
-
-
-  
-
-
-
-
-
-  
-
-
-
-
-
-
-
-
-
-
-
-
-  
-
-
-
-
-  
-  
-  
-  <link rel="stylesheet" href="/lib/algolia-instant-search/instantsearch.min.css">
-
-  
-  
-  <script src="/lib/algolia-instant-search/instantsearch.min.js"></script>
-  
-
-  <script src="/js/src/algolia-search.js?v=5.1.4"></script>
-
-
-
-  
-
-  
-  <script src="https://cdn1.lncld.net/static/js/av-core-mini-0.6.4.js"></script>
-  <script>AV.initialize("uIC3EuG03V9A6aT9sOYsxgVp-gzGzoHsz", "9iw8z38TxSUrQ2yCdiJCDchS");</script>
-  <script>
-    function showTime(Counter) {
-      var query = new AV.Query(Counter);
-      var entries = [];
-      var $visitors = $(".leancloud_visitors");
-
-      $visitors.each(function () {
-        entries.push( $(this).attr("id").trim() );
-      });
-
-      query.containedIn('url', entries);
-      query.find()
-        .done(function (results) {
-          var COUNT_CONTAINER_REF = '.leancloud-visitors-count';
-
-          if (results.length === 0) {
-            $visitors.find(COUNT_CONTAINER_REF).text(0);
-            return;
-          }
-
-          for (var i = 0; i < results.length; i++) {
-            var item = results[i];
-            var url = item.get('url');
-            var time = item.get('time');
-            var element = document.getElementById(url);
-
-            $(element).find(COUNT_CONTAINER_REF).text(time);
-          }
-          for(var i = 0; i < entries.length; i++) {
-            var url = entries[i];
-            var element = document.getElementById(url);
-            var countSpan = $(element).find(COUNT_CONTAINER_REF);
-            if( countSpan.text() == '') {
-              countSpan.text(0);
-            }
-          }
-        })
-        .fail(function (object, error) {
-          console.log("Error: " + error.code + " " + error.message);
-        });
-    }
-
-    function addCount(Counter) {
-      var $visitors = $(".leancloud_visitors");
-      var url = $visitors.attr('id').trim();
-      var title = $visitors.attr('data-flag-title').trim();
-      var query = new AV.Query(Counter);
-
-      query.equalTo("url", url);
-      query.find({
-        success: function(results) {
-          if (results.length > 0) {
-            var counter = results[0];
-            counter.fetchWhenSave(true);
-            counter.increment("time");
-            counter.save(null, {
-              success: function(counter) {
-                var $element = $(document.getElementById(url));
-                $element.find('.leancloud-visitors-count').text(counter.get('time'));
-              },
-              error: function(counter, error) {
-                console.log('Failed to save Visitor num, with error message: ' + error.message);
-              }
-            });
-          } else {
-            var newcounter = new Counter();
-            /* Set ACL */
-            var acl = new AV.ACL();
-            acl.setPublicReadAccess(true);
-            acl.setPublicWriteAccess(true);
-            newcounter.setACL(acl);
-            /* End Set ACL */
-            newcounter.set("title", title);
-            newcounter.set("url", url);
-            newcounter.set("time", 1);
-            newcounter.save(null, {
-              success: function(newcounter) {
-                var $element = $(document.getElementById(url));
-                $element.find('.leancloud-visitors-count').text(newcounter.get('time'));
-              },
-              error: function(newcounter, error) {
-                console.log('Failed to create');
-              }
-            });
-          }
-        },
-        error: function(error) {
-          console.log('Error:' + error.code + " " + error.message);
-        }
-      });
-    }
-
-    $(function() {
-      var Counter = AV.Object.extend("Counter");
-      if ($('.leancloud_visitors').length == 1) {
-        addCount(Counter);
-      } else if ($('.post-title-link').length > 1) {
-        showTime(Counter);
-      }
-    });
-  </script>
-
-
-
-  
-
-  
-
-  
-  
-
-  
-
-  
-
-  
+    </div>
+  </footer>
+
+
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="back-to-top" role="button" aria-label="返回顶部">
+    <i class="fa fa-arrow-up fa-lg"></i>
+    <span>0%</span>
+  </div>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
 
 </body>
 </html>

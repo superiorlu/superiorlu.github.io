@@ -1,0 +1,42 @@
+/* NeoLu — use text links even when the mobile sidebar is collapsed. */
+:root { --body-bg-color: #f1f4f3; --link-hover-color: #22695e; }
+body .site-author-image { width: 58px; height: 58px; border: none; padding: 0; }
+.site-author .site-description { font-size: 13px; color: #666; }
+.header .neolu-support { padding: 14px 8px; border-top: 1px solid #eee; font-size: 14px; text-align: center; background: white; }
+.neolu-support a, .post-body .t1-links a { color: #265e55; border-bottom: 1px solid #a5c3bd; }
+.neolu-support .fa { color: #bc5442; margin-right: 7px; }
+.neolu-support a:hover, .post-body .t1-links a:hover { color: #172f2e; border-color: currentColor; }
+.neolu-mobile { display: none; }
+.post-block .post-title, .post-block .post-title-link { text-wrap: balance; line-height: 1.48; }
+.post-block .post-body { overflow-wrap: anywhere; }
+.post-body a, .post-body code { overflow-wrap: anywhere; }
+.posts-expand .post-header { margin-bottom: 30px; }
+.post-block .post-meta { margin: 8px auto 0; }
+.post-block .post-body p { text-align: left; }
+@media (max-width: 991px) {
+  .neolu-mobile { display: block; color: #626b6b; font-size: 13px; }
+  .header .neolu-support { padding: 8px 5px; }
+}
+@media (max-width: 600px) {
+  .post-block .post-title { font-size: clamp(18px, 5.3vw, 22px); }
+  .posts-expand .post-header { margin-bottom: 20px; }
+  .sidebar-toggle { right: 0; opacity: .58; }
+}
+.post-body .t1-log { list-style: none; padding: 0; margin: 1.6em 0; }
+.t1-log li { display: flex; align-items: baseline; padding: 15px 0; border-top: 1px solid #e3e7e6; }
+.t1-log li:last-child { border-bottom: 1px solid #e3e7e6; }
+.t1-log time { width: 4.6em; flex: none; font: 600 14px/1.5 Menlo, monospace; color: #28635c; }
+.t1-log li p { margin: 4px 0 0; font-size: .94em; text-align: left; }
+.t1-log strong { color: #252829; }
+.post-body .t1-tests { display: table; width: 100%; font-size: .93em; table-layout: fixed; }
+.t1-tests tr > :first-child { width: 6em; }
+.t1-tests th, .t1-tests td { padding: 10px; text-align: left; vertical-align: top; }
+.t1-tests tbody th { font-weight: 500; }
+.t1-tests caption { color: #666; font-size: .9em; padding-bottom: .65em; }
+.t1-links { border-top: 1px solid #e3e7e6; padding-top: 1em; line-height: 2.2; }
+@media (max-width: 600px) {
+  .t1-log li { text-align: left; }
+  .t1-log time { width: 3.9em; font-size: 13px; }
+  .t1-tests tr > :first-child { width: 5em; }
+  .t1-tests th, .t1-tests td { padding: 7px; }
+}

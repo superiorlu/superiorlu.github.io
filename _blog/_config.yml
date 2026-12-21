@@ -1,0 +1,39 @@
+title: NeoLu
+author: NeoLu
+description: 编程爱好者 · AI 应用 · 数码折腾
+language: zh-CN
+timezone: Asia/Shanghai
+url: https://blog.aisa.top
+permalink: :year/:month/:day/:title/
+updated_option: date
+theme: next
+per_page: 10
+index_generator:
+  path: ''
+  per_page: 10
+  order_by: -date
+archive_generator:
+  per_page: 10
+  yearly: true
+  monthly: true
+tag_generator:
+  per_page: 10
+tag_map:
+  Android: android
+  code_style: code-style
+search:
+  path: search.xml
+  field: post
+  content: true
+feed:
+  type: atom
+  path: atom.xml
+  limit: 10
+  content: false
+  autodiscovery: true
+syntax_highlighter: highlight.js
+highlight:
+  line_number: true
+  auto_detect: false
+  wrap: true
+  hljs: false

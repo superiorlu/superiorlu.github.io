@@ -1,0 +1,49 @@
+scheme: Gemini
+darkmode: false
+motion:
+  enable: false
+menu:
+  home: / || fa fa-home
+  about: /about/ || fa fa-user
+  tags: /tags/ || fa fa-tags
+  archives: /archives/ || fa fa-archive
+sidebar:
+  position: right
+  display: always
+  width_dual_column: 256
+avatar:
+  url: /images/neolu.svg
+  rounded: false
+  rotated: false
+social:
+  GitHub: https://github.com/superiorlu || fab fa-github
+  E-Mail: mailto:luyingrui518@gmail.com || fa fa-envelope
+toc:
+  enable: true
+  wrap: true
+footer:
+  since: 2015
+  icon:
+    name: fa fa-code
+    color: "#27746a"
+  powered: true
+post_meta:
+  updated_at:
+    enable: false
+  categories: false
+local_search:
+  enable: true
+  top_n_per_article: 1
+vendors:
+  internal: local
+  plugins: cdnjs
+favicon:
+  small: false
+  medium: false
+  apple_touch_icon: false
+  safari_pinned_tab: false
+  android_manifest: /images/site.webmanifest
+custom_file_path:
+  head: source/_data/head.njk
+  header: source/_data/header.njk
+  postMeta: source/_data/post-meta.njk

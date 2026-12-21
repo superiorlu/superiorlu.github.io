@@ -1,0 +1,14 @@
+{
+    "name": "NeoLu",
+    "short_name": "NeoLu",
+    "icons": [
+        {
+            "src": "/images/neolu.svg",
+            "sizes": "any",
+            "type": "image/svg+xml"
+        }
+    ],
+    "theme_color": "#252829",
+    "background_color": "#ffffff",
+    "display": "standalone"
+}

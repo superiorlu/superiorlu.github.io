@@ -1,0 +1,106 @@
+---
+title: "如何持续监控 Unicorn 的性能指标"
+date: "2016-04-20 14:24:46"
+updated: "2018-12-11 17:07:31"
+tags: ["unicorn", "performance"]
+layout: "post"
+description: "用 Grape 重写的 API 就要上线了，怎么知道请求有没有排队？这篇记录了用 raindrops 和 Rack 中间件采集 Unicorn 指标的过程。"
+---
+
+<h3 id="背景介绍"><a href="#背景介绍" class="headerlink" title="背景介绍"></a>背景介绍</h3><p>最近用 <a href="https://github.com/ruby-grape/grape" target="_blank" rel="noopener">Grape</a> 重写了一份API，马上要上线了，突然接到boss通知，需要做好应用服务器监控，以便上线遇到突发情况。于是乎从万能的 <a href="https://github.com/" target="_blank" rel="noopener">github</a> 上找到了这个开源的代码：<a href="https://github.com/TheClimateCorporation/unicorn-metrics" target="_blank" rel="noopener">unicron_metrics</a>。用起来还不错，下面给大家介绍一下认识。</p>
+<h3 id="是什么"><a href="#是什么" class="headerlink" title="是什么"></a>是什么</h3><p><code>unicorn_metrics</code>是采集基于Rack应用服务性能数据的工具, 尤其针对类似Unicorn<br>的多进程服务器，并提供一个对外查看数据的接口。</p>
+<h3 id="如何监控"><a href="#如何监控" class="headerlink" title="如何监控"></a>如何监控</h3><p>通过 <a href="http://raindrops.bogomips.org" target="_blank" rel="noopener">raindrops</a> 来采集<code>Uincorn</code>指标数据，同时通过构建<code>Middleware</code>统计应用中HTTP指标数据。</p>
+<h3 id="监控指标"><a href="#监控指标" class="headerlink" title="监控指标"></a>监控指标</h3><p><code>unicorn_metrics</code>监控指标分2部分：http指标和raindrops指标, 下面介绍各方面的指标：</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">指标名称</th>
+<th style="text-align:left">指标类型</th>
+<th style="text-align:left">说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">request.GET</td>
+<td style="text-align:left">timer</td>
+<td style="text-align:left">GET请求的消耗时间(ms)</td>
+</tr>
+<tr>
+<td style="text-align:left">request.POST</td>
+<td style="text-align:left">timer</td>
+<td style="text-align:left">POST请求的消耗时间(ms)</td>
+</tr>
+<tr>
+<td style="text-align:left">request.PUT</td>
+<td style="text-align:left">timer</td>
+<td style="text-align:left">PUT请求的消耗时间(ms)</td>
+</tr>
+<tr>
+<td style="text-align:left">request.DELETE</td>
+<td style="text-align:left">timer</td>
+<td style="text-align:left">DELETE请求的消耗时间(ms)</td>
+</tr>
+<tr>
+<td style="text-align:left">request.HEAD</td>
+<td style="text-align:left">timer</td>
+<td style="text-align:left">HEAD请求的消耗时间(ms)</td>
+</tr>
+<tr>
+<td style="text-align:left">responses.2xx</td>
+<td style="text-align:left">counter</td>
+<td style="text-align:left">响应状态为2xx的次数</td>
+</tr>
+<tr>
+<td style="text-align:left">responses.3xx</td>
+<td style="text-align:left">counter</td>
+<td style="text-align:left">响应状态为3xx的次数</td>
+</tr>
+<tr>
+<td style="text-align:left">responses.4xx</td>
+<td style="text-align:left">counter</td>
+<td style="text-align:left">响应状态为4xx的次数</td>
+</tr>
+<tr>
+<td style="text-align:left">responses.5xx</td>
+<td style="text-align:left">counter</td>
+<td style="text-align:left">响应状态为5xx的次数</td>
+</tr>
+<tr>
+<td style="text-align:left">raindrops.calling</td>
+<td style="text-align:left">gauge</td>
+<td style="text-align:left">应用服务器调度的数量</td>
+</tr>
+<tr>
+<td style="text-align:left">raindrops.writing</td>
+<td style="text-align:left">gauge</td>
+<td style="text-align:left">被写入数据的客户端的数量</td>
+</tr>
+<tr>
+<td style="text-align:left">raindrops.active</td>
+<td style="text-align:left">gauge</td>
+<td style="text-align:left">所有进程中已连接并尚未关闭的sockets的连接数 </td>
+</tr>
+<tr>
+<td style="text-align:left">raindrops.queued</td>
+<td style="text-align:left">gauge</td>
+<td style="text-align:left">等待连接sockets的请求数</td>
+</tr>
+</tbody>
+</table>
+
+
+<!-- more -->
+
+
+<h3 id="监控步骤"><a href="#监控步骤" class="headerlink" title="监控步骤"></a>监控步骤</h3><p>1.安装</p>
+<figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">gem <span class="string">'unicorn_metrics'</span>, <span class="symbol">github:</span> <span class="string">'superiorlu/unicorn_metrics'</span></span><br><span class="line">$ bundle</span><br></pre></td></tr></table></figure>
+<p>2.配置unincor_metric.rb</p>
+<figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">#config/initializers/unicorn_metrics.rb</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">if</span> <span class="keyword">defined</span>?(UnicornMetrics)</span><br><span class="line">  UnicornMetrics.configure <span class="keyword">do</span> <span class="params">|c|</span></span><br><span class="line">    c.app_name = <span class="string">'app_name'</span></span><br><span class="line">  <span class="keyword">end</span></span><br><span class="line"><span class="keyword">end</span></span><br></pre></td></tr></table></figure>
+<p>3.配置config.ru (Rails无需配置)</p>
+<figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># config.ru</span></span><br><span class="line"></span><br><span class="line"> <span class="keyword">require</span> <span class="string">'unicorn_metrics/middleware'</span></span><br><span class="line"> use UnicornMetrics::Middleware</span><br><span class="line"> <span class="comment"># other middleware...</span></span><br><span class="line"> run N::Application</span><br></pre></td></tr></table></figure>
+<p>4.visit <a href="http://localhost:3000/metrics" target="_blank" rel="noopener">http://localhost:3000/metrics</a>, 返回unicorn的各方面的指标。</p>
+<h3 id="实时监控和报警"><a href="#实时监控和报警" class="headerlink" title="实时监控和报警"></a>实时监控和报警</h3><p>由于<code>unicorn_metrics</code>只提供了查看<code>unicorn</code>性能指标的接口，根据业务的需求我们对其进行了修改，使其可以在装有我们 <a href="http://www.oneapm.com/ci/feature.html" target="_blank" rel="noopener">CloudInsight 探针</a> 的服务器上使用 <a href="http://docs-ci.oneapm.com/api/ruby.html" target="_blank" rel="noopener">Cloud Insight Ruby SDK</a> 进行实时回传性能数据，形成dashboard图表同时在服务器出现问题时及时报警。具体数据图表 见下图：</p>
+<p><a href="https://blog.aisa.top/index.html" target="_blank" rel="noopener"><img src="https://ruby-china-files.b0.upaiyun.com/photo/2016/dd8a1e361cc1a347c5dcc4f2f496c79d.png" alt=""></a></p>
+<p>数据图表组成仪表盘示例: <a href="https://blog.aisa.top/dashboards.html" target="_blank" rel="noopener">https://blog.aisa.top/dashboards.html</a></p>
+<p>源码见：<a href="https://github.com/superiorlu/unicorn_metrics" target="_blank" rel="noopener">https://github.com/superiorlu/unicorn_metrics</a></p>
+<h3 id="小结"><a href="#小结" class="headerlink" title="小结"></a>小结</h3><p>本文介绍了使用<code>unicorn_metris</code>对<code>Unicorn</code>进行持续监控。 使用<a href="http://docs-ci.oneapm.com/api/ruby.html" target="_blank" rel="noopener">Cloud Insight Ruby SDK</a>， 不但可以传输性能数据， 还可以传输自定义的业务数据，将数据以图表的展示出来，并根据需求添加相应的报警服务。</p>

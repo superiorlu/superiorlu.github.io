@@ -1,0 +1,51 @@
+---
+title: "RubyCritic-一款不错的检测代码质量工具"
+date: "2016-02-04 13:45:29"
+updated: "2018-12-11 17:07:23"
+tags: ["code_style", "rubycritic"]
+layout: "post"
+description: "一次 Ruby 项目的代码体检。用 RubyCritic 生成可视化报告，再从变动频率、复杂度和代码异味中挑出值得优先检查的文件。"
+---
+
+<p>最近在开发<a href="http://www.oneapm.com/ci/feature.html" target="_blank" rel="noopener">Cloud Insight</a> API时，发现一个可以检测ruby代码质量的工具-<a href="https://github.com/whitesmith/rubycritic" target="_blank" rel="noopener">RubyCritic</a>。</p>
+<blockquote>
+<p>RubyCritic 集成 <a href="https://github.com/troessner/reek" target="_blank" rel="noopener">Reek</a>, <a href="https://github.com/seattlerb/flay" target="_blank" rel="noopener">Flay</a> 和 <a href="https://github.com/seattlerb/flog" target="_blank" rel="noopener">Flog</a>这3个分析代码的工具，对你的Ruby代码进行静态分析并生成质量报告。</p>
+</blockquote>
+<h3 id="功能介绍"><a href="#功能介绍" class="headerlink" title="功能介绍"></a>功能介绍</h3><ol>
+<li><p>可以总览你的项目,并且可以对代码打分(百分制)<br><img src="https://upload-images.jianshu.io/upload_images/334070-7fdec9ad235198e9.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240" alt=""></p>
+</li>
+<li><p>根据各自的坏味道数量建立文件索引</p>
+</li>
+</ol>
+<p>对不同文件按照<code>改动频率</code>、<code>复杂度</code>、<code>重复度</code>和<code>坏味道</code>4个维度进行综合评定代码质量等级</p>
+<p><img src="https://upload-images.jianshu.io/upload_images/334070-ecb14c8223ecc2d2.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240" alt=""><br>
+
+<!-- more -->
+
+ </p>
+<ol start="3">
+<li>可以查看具体的类文件中的代码质量问题</li>
+</ol>
+<p><img src="https://upload-images.jianshu.io/upload_images/334070-05af269cc72e0716.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240" alt=""></p>
+<h3 id="用法"><a href="#用法" class="headerlink" title="用法"></a>用法</h3><p>看一下rubycritic(2.7.0)指令<br><figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line">$ rubycritic --help</span><br><span class="line"></span><br><span class="line"></span><br><span class="line"> <span class="symbol">Usage:</span> rubycritic [options] [paths]&#125;</span><br><span class="line"> </span><br><span class="line"> -p, --path [PATH]               设置质量报告存放的路径(默认: tmp/rubycritic)  </span><br><span class="line"> -f, --format [FORMAT]           设置报告格式<span class="symbol">:</span></span><br><span class="line">                                   html (默认)</span><br><span class="line">                                   json</span><br><span class="line">                                   console </span><br><span class="line"> -s, --minimum-score [MIN_SCORE] 设置最小分数</span><br><span class="line"> -m, --mode-ci                   使用CI模式(更快，但仅分析最后一次提交)</span><br><span class="line">     --deduplicate-symlinks      基于最后目标去除重复的符号链接</span><br><span class="line">     --no-browser                不使用浏览器打开html格式的报告</span><br><span class="line">     --suppress-ratings          压制质量评级 </span><br><span class="line"> -v, --version                   显示版本号</span><br><span class="line"> -h, --help                      显示帮助信息</span><br></pre></td></tr></table></figure></p>
+<p>  运行<br><figure class="highlight ruby"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">$ bundle exec rubycritic</span><br></pre></td></tr></table></figure></p>
+<p>的效果如下图：</p>
+<p><img src="https://upload-images.jianshu.io/upload_images/334070-f40ca5b5b16c0f60.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240" alt=""></p>
+<p>  从上图也能看出rubycritic分析代码流程。</p>
+<h3 id="其他用法"><a href="#其他用法" class="headerlink" title="其他用法"></a>其他用法</h3><p>平时使用<a href="https://github.com/guard/guard" target="_blank" rel="noopener">guard</a>工具的同学, 可以使用<a href="https://github.com/whitesmith/guard-rubycritic" target="_blank" rel="noopener">guard-rubycritic</a>, 代码改动时会自动分析你的代码。<br>有兴趣的同学也可以将它集成到<a href="http://jenkins-ci.org/" target="_blank" rel="noopener">Jenkins CI</a>。</p>
+<h3 id="扩展功能"><a href="#扩展功能" class="headerlink" title="扩展功能"></a>扩展功能</h3><p>在使用<code>rubycritic</code>过程中, 每次都要手动打开浏览器进行查看质量报告，太麻烦了。于是给它添加一个功能 </p>
+<p><img src="https://upload-images.jianshu.io/upload_images/334070-e6faffc555b6ff22.png?imageMogr2/auto-orient/strip%7CimageView2/2/w/1240" alt=""></p>
+<p>目前仅支持Linux和Mac OSX系统:</p>
+<p>支持Linux浏览器： <code>Firefox（默认）</code>、<code>Chrome</code>和 <code>Chromium</code></p>
+<p>支持Mac OSX浏览器： <code>Safari（默认）</code>、<code>Chrome</code>和 <code>Firefox</code></p>
+<h4 id="运行步骤"><a href="#运行步骤" class="headerlink" title="运行步骤"></a>运行步骤</h4><ul>
+<li><p>修改Gemfile </p>
+<pre><code class="ruby">gem <span class="string">'rubycritic'</span>, <span class="symbol">github:</span> <span class="string">'superiorlu/rubycritic'</span>, <span class="symbol">branch:</span> <span class="string">'open_with_browser'</span>
+</code></pre>
+</li>
+<li><p>运行<code>rubycritic -O chrome</code>即可。</p>
+</li>
+</ul>
+<p>源代码：<a href="https://github.com/superiorlu/rubycritic/tree/open_with_browser" target="_blank" rel="noopener">https://github.com/superiorlu/rubycritic/tree/open_with_browser</a></p>
+<h3 id="总结"><a href="#总结" class="headerlink" title="总结"></a>总结</h3><p>本文简单介绍了<code>rubycritic</code>和用法, 可能某些知识点会有所遗漏，不足之处请大家指正。</p>
+<h3 id="更新-2016-01-29"><a href="#更新-2016-01-29" class="headerlink" title="更新(2016.01.29)"></a>更新(2016.01.29)</h3><p>目前<code>rubycritic</code>已经更新到了<code>2.7.0</code>,  已经默认使用浏览器打开html格式的报告了。:smile:</p>

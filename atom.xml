@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <author>
+    <name>NeoLu</name>
+  </author>
+  <generator uri="https://hexo.io/">Hexo</generator>
+  <id>https://blog.aisa.top/</id>
+  <link href="https://blog.aisa.top/" rel="alternate"/>
+  <link href="https://blog.aisa.top/atom.xml" rel="self"/>
+  <rights>All rights reserved 2026, NeoLu</rights>
+  <subtitle>编程爱好者 · AI 应用 · 数码折腾</subtitle>
+  <title>NeoLu</title>
+  <updated>2026-12-21T10:27:00.000Z</updated>
+  <entry>
+    <author>
+      <name>NeoLu</name>
+    </author>
+    <category term="Android" scheme="https://blog.aisa.top/tags/android/"/>
+    <id>https://blog.aisa.top/2026/12/21/xtc-t1-android-12l/</id>
+    <link href="https://blog.aisa.top/2026/12/21/xtc-t1-android-12l/"/>
+    <published>2026-12-21T10:22:00.000Z</published>
+    <summary>电脑上四次都显示写入成功。头两次，平板反复重启。第三次终于进了桌面，Wi-Fi 列表却一片空白。直到第四次，我才用这台小天才 T1 打开了一个新网页。</summary>
+    <title>让闲置的小天才 T1 平板重获新生：从儿童平板到 Android 12L</title>
+    <updated>2026-12-21T10:27:00.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>NeoLu</name>
+    </author>
+    <category term="http2" scheme="https://blog.aisa.top/tags/http2/"/>
+    <category term="nginx" scheme="https://blog.aisa.top/tags/nginx/"/>
+    <category term="openssl" scheme="https://blog.aisa.top/tags/openssl/"/>
+    <id>https://blog.aisa.top/2018/12/24/nginx-http2/</id>
+    <link href="https://blog.aisa.top/2018/12/24/nginx-http2/"/>
+    <published>2018-12-24T03:48:46.000Z</published>
+    <summary>为了让开发环境也能测试 HTTP/2，我用 OpenSSL 生成本地证书，配置 Nginx，再从浏览器检查协商结果。</summary>
+    <title>快速搭建本地HTTP/2服务</title>
+    <updated>2019-01-15T07:23:43.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>NeoLu</name>
+    </author>
+    <category term="es" scheme="https://blog.aisa.top/tags/es/"/>
+    <category term="elasticsearch" scheme="https://blog.aisa.top/tags/elasticsearch/"/>
+    <id>https://blog.aisa.top/2018/12/18/es-bool-query/</id>
+    <link href="https://blog.aisa.top/2018/12/18/es-bool-query/"/>
+    <published>2018-12-17T20:38:16.000Z</published>
+    <summary>一次线上查询中，Elasticsearch 的 should 条件看似失效了。我把它和 filter 放在一起，追查 minimum_should_match 对结果的影响。</summary>
+    <title>Elasticsearch bool query小结</title>
+    <updated>2018-12-17T20:56:10.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>NeoLu</name>
+    </author>
+    <category term="unicorn" scheme="https://blog.aisa.top/tags/unicorn/"/>
+    <category term="performance" scheme="https://blog.aisa.top/tags/performance/"/>
+    <id>https://blog.aisa.top/2016/04/20/monitor-unicorn-metrics/</id>
+    <link href="https://blog.aisa.top/2016/04/20/monitor-unicorn-metrics/"/>
+    <published>2016-04-20T06:24:46.000Z</published>
+    <summary>用 Grape 重写的 API 就要上线了，怎么知道请求有没有排队？这篇记录了用 raindrops 和 Rack 中间件采集 Unicorn 指标的过程。</summary>
+    <title>如何持续监控 Unicorn 的性能指标</title>
+    <updated>2018-12-11T09:07:31.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>NeoLu</name>
+    </author>
+    <category term="code_style" scheme="https://blog.aisa.top/tags/code-style/"/>
+    <category term="rubycritic" scheme="https://blog.aisa.top/tags/rubycritic/"/>
+    <id>https://blog.aisa.top/2016/02/04/rubycirtic/</id>
+    <link href="https://blog.aisa.top/2016/02/04/rubycirtic/"/>
+    <published>2016-02-04T05:45:29.000Z</published>
+    <summary>一次 Ruby 项目的代码体检。用 RubyCritic 生成可视化报告，再从变动频率、复杂度和代码异味中挑出值得优先检查的文件。</summary>
+    <title>RubyCritic-一款不错的检测代码质量工具</title>
+    <updated>2018-12-11T09:07:23.000Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>NeoLu</name>
+    </author>
+    <category term="puma" scheme="https://blog.aisa.top/tags/puma/"/>
+    <category term="passenger" scheme="https://blog.aisa.top/tags/passenger/"/>
+    <category term="memory" scheme="https://blog.aisa.top/tags/memory/"/>
+    <id>https://blog.aisa.top/2015/12/05/caculate-app-memory-on-macosx/</id>
+    <link href="https://blog.aisa.top/2015/12/05/caculate-app-memory-on-macosx/"/>
+    <published>2015-12-05T14:45:11.000Z</published>
+    <summary>Ruby 应用跑了多个进程，怎样统计整个应用的内存占用？我在 macOS 上比较了 Puma、Passenger 等应用服务器的进程关系，记录了只看父进程容易遗漏的情况。</summary>
+    <title>探讨如何统计 Ruby 应用服务器使用内存方法</title>
+    <updated>2018-12-11T09:05:21.000Z</updated>
+  </entry>
+</feed>

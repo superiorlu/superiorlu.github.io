@@ -1,0 +1,351 @@
+<?xml version="1.0" encoding="utf-8"?>
+<search>
+  <entry>
+    <title>Elasticsearch bool query小结</title>
+    <url>/2018/12/18/es-bool-query/</url>
+    <content><![CDATA[
+背景
+最近有一个线上的es查询问题，最后确定在使用bool query多条件组合查询时出现should子句查询失效，于是查找资料来确定问题所在。
+
+其中Elasticsearch: 5.5.0
+问题找到相关的查询语句："query": &#123;    "bool": &#123;     // bool query 查询      "should": [ // should子句        &#123;          "match_phrase": &#123;            "name": &#123;              "query": "星起",              "boost": 30,              "slop": 5            &#125;          &#125;        &#125;      ],      "filter": &#123; // #filter子句        "bool": &#123;          "must": [            &#123;              "terms": &#123;                "round": ["A轮"]              &#125;            &#125;,          ]        &#125;      &#125;    &#125;  &#125;
+问题在于：使用 bool query组合查询时，should与filter 组合查询的结果只匹配了filter子句，并不匹配should子句，达不到should和filter取交集的预期。
+
+
+
+
+
+解决方法翻了一下官方文档：Bool Query | Elasticsearch Reference [5.5] | Elastic对should的解释：
+
+The clause (query) should appear in the matching document. If the bool query is in a query context and has a must or filter clause then a document will match the bool query even if none of the should queries match. In this case these clauses are only used to influence the score. If thebool query is a filter context or has neither must or filter then at least one of the should queries must match a document for it to match the bool query. This behavior may be explicitly controlled by settings the minimum_should_match parameter.
+
+大体的意思就是：should子句是在匹配文档中使用的，如果bool查询是在query上下文，并且有must 或者 filter子句时不管should查询是否匹配，都不影响must或者filter子句的查询。这些子句只是影响查询的score而已。如果bool查询是在filter上下文 或者 既没有must也没有filter则应至少一个should查询必须匹配bool查询。也可以显式设置minimum_should_match这个参数来解决。从官方文档可以看出，有2种方式可以在bool query取各数据的交集：
+
+将查询的条件，移到filter上下文里
+使用设置minimum_should_match参数
+
+解决方案用上面提到2种方式，我们分别尝试一下是否可以达到预期目标。
+方案一使用filter上下文:"query": &#123;    "bool": &#123;      "filter": &#123; // filter上下文        "bool": &#123;          "should": [ // should子句            &#123;              "match_phrase": &#123;                "name": &#123;                  "query": "星起",                  "boost": 30,                  "slop": 5                &#125;              &#125;            &#125;          ],          "filter": &#123; // filter子句            "bool": &#123;              "must": [                &#123;                  "terms": &#123;                    "round": ["A轮"]                  &#125;                &#125;              ]            &#125;          &#125;        &#125;      &#125;    &#125;  &#125;
+测试结果如下："hits": &#123;    "total": 1,    "max_score": null,    "hits": [      &#123;        "_index": "index_name",        "_type": "hub/product",        "_id": "id",        "_score": 0.0, // filter下分值为0.0        "_source": &#123;          "round": "A轮",          "name": "星起Starup",          "created_at": "2015-12-25T22:20:36.210+08:00",          "sector_name": "企业服务"        &#125;,        "highlight": &#123;          "name": ["&lt;em&gt;星起&lt;/em&gt;Starup"]        &#125;,        "sort": []      &#125;    ]  &#125;
+测试结果满足should与filter子句交集，需要注意结果的分值为0.0, 没有对查询结果匹配程度打分。
+方案二使用minimum_should_match，至少匹配一项should子句，可以如下设置："query": &#123;    "bool": &#123;           "should": [ // should 子句        &#123;          "match_phrase": &#123;            "name": &#123;              "query": "星起",              "boost": 30,              "slop": 5            &#125;          &#125;        &#125;      ],      "minimum_should_match": 1, // 最少匹配一项should中条件子句      "filter": &#123; // filter子句        "bool": &#123;          "must": [            &#123;              "terms": &#123;                "round": ["A轮"]              &#125;            &#125;,          ]        &#125;      &#125;    &#125;  &#125;
+测试结果如下："hits": &#123;    "total": 1,    "max_score": null,    "hits": [      &#123;        "_index": "index_name",        "_type": "hub/product",        "_id": "id",        "_score": 757.66394,        "_source": &#123;          "round": "A轮",          "name": "星起Starup",          "created_at": "2015-12-25T22:20:36.210+08:00",          "sector_name": "企业服务"        &#125;,        "highlight": &#123;          "name": ["&lt;em&gt;星起&lt;/em&gt;Starup"]        &#125;,        "sort": [757.66394]      &#125;    ]  &#125;
+数据为should与filter子句的交集，符合预期的结果，并且有相应的匹配程度分值。
+总结从上面2种解决方案可以看出，Elasticsearch在查询上还是比较灵活，平时除了需要熟悉官方的文档，还要结合业务的需求，才能找到正确解决问题的方法。
+参考
+Bool Query | Elasticsearch Reference [5.5] | Elastic
+Boolean Operations and Filters in the Bool Query in Elasticsearch | Elastic
+ElasticSearch查询 - 博客园
+
+]]></content>
+      <tags>
+        <tag>es</tag>
+        <tag>elasticsearch</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>探讨如何统计 Ruby 应用服务器使用内存方法</title>
+    <url>/2015/12/05/caculate-app-memory-on-macosx/</url>
+    <content><![CDATA[
+最近在解决探针获取Ruby应用服务器的内存使用的情况，将解决的思路总结一下，希望对此感兴趣的伙伴一起探讨。
+先对比应用服务器：Puma和Passenger，下面对比这2个服务器内存统计，
+Puma (2.13.4) 单进程模式：直接获取进程id: Process.pidmemory = `ps -o rss= #&#123;Process.pid&#125;`.to_f / 1024 #单位:MB
+cluster模式：以启动2个worker进程为例: 从上面截图可以看到，Puma启动后会出现3个进程：1个master进程和2个worker进程。内存的使用情况(见RSS列):(109908 + 109868 + 7256 ).to_f / 1024 = 221.7109375 #单位:MB
+而对于探针来说，一个探针实例是伴随进程一起启动的，也就说一个探针只能识别自己所在的进程id，那如何获取应用服务器使用的内存？我们用其中1个woker进程所在的进程组[PGID]看一下:(为啥不是父进程?, 见下文Passenger)
+
+
+
+这3个进程都在相同的进程组里，而且进程组号为master的进程id，那我们就可以用这个信息获取应用服务器的所使用的内存:
+
+得到1个worker进程id: Process.pid
+获取所在进程组: Process.getpgrp
+获取到进程组内所有的进程:
+`ps -o pid,pgid -e | grep -w "#&#123;pgrp_id&#125;"`.split(/\s+/).uniq
+4.累加进程组内进程内存和即为应用服务器使用内存:
+pids.inject(0.0)&#123;|m, pid| m + memory(pid)&#125;
+
+
+Passenger (5.0.20)启动Passenger后的Process信息：对Passenger架构感兴趣的请移步到这儿.查看一下worker所在进程组和父进程:通过PPID可以看出Passenger core —&gt; Passenger AppPreloader —&gt; Passenger RubyApp三者为爷-父-子关系，当服务器请求量增大时AppPreloader会产生新的进程来响应请求,从而新的RubyApp进程的PPID即为AppPreloader的PID，这样看来就可以将同一个PPID的进程加起来得到应用服务器的内存？
+由于Passenger会根据服务器的负载量动态调整进程数，当服务器请求量较小时，Passenger会kill多余的进程，会出现下面的情况：
+AppPreloader也被Passenger杀掉了。原RubyApp进程的PPID变成了1。这时如果服务器的请求量增大，应用服务器进程会成为这样：
+Passenger core 产生新的AppPreloader进程，并且AppPreloader产生新的RubyApp进程，这时如果只用PPID统计应用服务器内存就会不准确，所以要统计Passenger的使用的内存还得通过累加在同一个进程组(PGID)的所有进程使用的内存和得到。
+由于Unicorn和Rainbows都与Puma的cluster模式[master+worker模式]类似，内存统计的方式可以参考上文的Puma。
+总结：由于Thin启动多个server后没有类似的特点，上面方法不适用于Thin，有好方法的伙伴们可以告知:smile:
+在解决探针统计应用服务器的内存问题上，摸索出了上面的一条路子，如果小伙伴们有其他更好的方式，可以一起探讨一下。
+10月15日更新对于Thin，有一种思路是使用foreman来管理应用进程，这样就可以统一计算应用服务器内存方法。  欢迎拍砖。
+]]></content>
+      <tags>
+        <tag>puma</tag>
+        <tag>passenger</tag>
+        <tag>memory</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>让闲置的小天才 T1 平板重获新生：从儿童平板到 Android 12L</title>
+    <url>/2026/12/21/xtc-t1-android-12l/</url>
+    <content><![CDATA[
+第四次写完系统，我点开平板的 Wi‑Fi 设置。附近的网络终于一行行冒了出来。我连上自己的无线网络，打开一个没访问过的网页。页面加载出来的那一刻，我才觉得，这台闲置的小天才 T1 可以重新拿来用了。
+几小时前，同一个开关也能拨到「开」，下面却一片空白。再往前两次，平板连桌面都进不去。后来回看记录，四次写入在电脑上全都显示成功。
+
+四次写入，四个结果
+我的这台 T1 型号是 P2002AC，6 GB 内存、128 GB 存储，原系统为 CareMe OS V1.1.8_220730。进入 Fastboot 时，引导程序已经显示解锁。整个过程中我保留了原厂的启动分区和硬件驱动，只替换了 system。
+
+13:45Google Android 11 通用镜像小天才标志消失后，Android 动画开始滚动。等了一会儿，小天才标志又回来了。清空用户数据后还是一样。
+16:26LineageOS 19.1 社区通用版换到 Android 12L，还是反复重启。这次 Mac 趁着短暂的连接窗口，读到了系统版本，也留下了启动日志。
+19:27E1 修复版进了欢迎页，正常重启一次也能进系统。到了桌面才发现，搜索不到任何无线网络。
+21:13F2 修复版无线网卡出现了，能扫描、连接，也能打开新网页。我开始逐项检查平时真正会用到的功能。
+
+这是我在一台机器上排查问题的时间线。前两次是失败的尝试，没有必要照着重复。
+明明有分区，系统为什么找不到它？
+最初我盯着负责显示画面的 SurfaceFlinger。它反复重启，和屏幕上看到的现象很像。但我还得解释，为什么整台平板也会跟着重启。
+我把 LineageOS 的三轮启动日志按时间排在一起。每一轮，系统都先记录了一次访问被拒，约 20 秒后跳过 persist 挂载，接着出现传感器初始化断言 SNS_REG_INIT。从跳过挂载到触发断言，三次分别隔了 5.67、5.47、5.44 秒。上次整机重启的记录还指向了处理传感器等任务的 ADSP。
+奇怪的是，Fastboot 能看到 32 MiB 的 persist 分区，Android 里也有指向它的链接。我顺着链接再查一层，才发现它指向的设备节点根本没创建出来。于是，厂商服务找不到存放传感器注册信息的目录。
+对照原厂驱动和社区系统的 SELinux 策略，发现两边缺了一条兼容映射。E1 在系统侧补上这条关联，保留原来的校准内容。重启后，挂载表里出现了 persist，传感器列表从 0 项变成 30 项，转动平板时加速度读数也在变化。
+看到分区挂载失败，先查链接指向的目标是否存在。格式化会让校准数据面临丢失风险，对这次缺少设备节点的问题也没有帮助。
+第一轮 Google Android 11 没留下同样完整的日志。两套系统看起来都在循环重启，我只能解释这次抓到记录的 LineageOS。
+Wi-Fi 开关打开了，网卡在哪里？
+在 E1 的桌面上，我等了二十多秒，网络列表还是空的。查了一下，系统里连无线接口 wlan0 都没有。这时还轮不到排查路由器和密码。
+原厂无线服务 cnss-daemon 启动时，系统读取它的入口文件被拒，接下来无线硬件初始化失败。F2 保留了 E1 的改动，补上了这个服务启动和运行需要的兼容映射。开机约 18 秒后，wlan0 出现了。
+我做了三次核对。先看扫描列表能不能刷新，再连上自己信任的网络，最后用浏览器打开一个新网页。系统一度提示「部分连接」，所以我把网页能否打开也单独记了下来。
+日常能用到什么程度？
+F2 开机约 36 秒后，Mac 读到启动完成。接下来观察了 302 秒，平板没再重启。之后我装了一个能播放测试音的小应用，把安装、出声、转屏和唤醒串起来试了一遍。
+这台 P2002AC 的实测记录项目我实际看到、听到的结果
+第三方应用零权限测试 APK 能安装、打开和卸载，也装上了中文输入法。
+扬声器从机身能听清一低一高两声测试音。
+屏幕旋转打开自动旋转，竖屏转横屏，再转回竖屏，画面两次都跟着切换。
+相机前后镜头都有连续预览，唤醒后也正常。没测拍照保存和录像。
+休眠唤醒接着 USB 电源做了两轮息屏和唤醒，Wi-Fi 仍然连着。
+
+如果再做一次，我会先把平板拔掉充电线放一晚，记录睡前和第二天早上的电量，再试一次冷启动。蓝牙音频、麦克风和长期稳定性也还没有充分验证。这套实验系统没有预装 Google Play。
+动手之前，我会先确认能不能退回去
+恢复出厂设置会清掉用户资料，已经换掉的系统不会因此变回原来的 CareMe OS。我手上没有经过这台平板验证的原厂恢复方案。实际走通的是 E1 升级到 F2，原厂直接刷 F2 还没验证。 即使型号一样，也有丢失数据或无法开机的风险。还得靠这台平板上课、存资料，或必须能恢复原厂的话，建议先保留原系统。
+我把这次的日志对照、设备核对方法和验收表整理成了 24 页图文教程，另附 Mac 版 F2 离线修复工具 v1.1。需要自备指定的 LineageOS 19.1 社区底包、Mac 和 Python 3.9 或更高版本。可以先不连平板，在电脑上完成生成和校验。
+这套资料只供有权处置设备的成年机主参考，不含成品系统镜像、原厂固件、解锁、代刷或一对一指导，也无法保证其他设备成功。
+查看图文教程和 Mac 工具（一次购买 49.90 元）NeoLu 的爱发电主页
+]]></content>
+      <tags>
+        <tag>Android</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>如何持续监控 Unicorn 的性能指标</title>
+    <url>/2016/04/20/monitor-unicorn-metrics/</url>
+    <content><![CDATA[
+背景介绍最近用 Grape 重写了一份API，马上要上线了，突然接到boss通知，需要做好应用服务器监控，以便上线遇到突发情况。于是乎从万能的 github 上找到了这个开源的代码：unicron_metrics。用起来还不错，下面给大家介绍一下认识。
+是什么unicorn_metrics是采集基于Rack应用服务性能数据的工具, 尤其针对类似Unicorn的多进程服务器，并提供一个对外查看数据的接口。
+如何监控通过 raindrops 来采集Uincorn指标数据，同时通过构建Middleware统计应用中HTTP指标数据。
+监控指标unicorn_metrics监控指标分2部分：http指标和raindrops指标, 下面介绍各方面的指标：
+
+
+
+指标名称
+指标类型
+说明
+
+
+
+
+request.GET
+timer
+GET请求的消耗时间(ms)
+
+
+request.POST
+timer
+POST请求的消耗时间(ms)
+
+
+request.PUT
+timer
+PUT请求的消耗时间(ms)
+
+
+request.DELETE
+timer
+DELETE请求的消耗时间(ms)
+
+
+request.HEAD
+timer
+HEAD请求的消耗时间(ms)
+
+
+responses.2xx
+counter
+响应状态为2xx的次数
+
+
+responses.3xx
+counter
+响应状态为3xx的次数
+
+
+responses.4xx
+counter
+响应状态为4xx的次数
+
+
+responses.5xx
+counter
+响应状态为5xx的次数
+
+
+raindrops.calling
+gauge
+应用服务器调度的数量
+
+
+raindrops.writing
+gauge
+被写入数据的客户端的数量
+
+
+raindrops.active
+gauge
+所有进程中已连接并尚未关闭的sockets的连接数
+
+
+raindrops.queued
+gauge
+等待连接sockets的请求数
+
+
+
+
+
+
+
+
+监控步骤1.安装
+gem 'unicorn_metrics', github: 'superiorlu/unicorn_metrics'$ bundle
+2.配置unincor_metric.rb
+#config/initializers/unicorn_metrics.rbif defined?(UnicornMetrics)  UnicornMetrics.configure do |c|    c.app_name = 'app_name'  endend
+3.配置config.ru (Rails无需配置)
+# config.ru require 'unicorn_metrics/middleware' use UnicornMetrics::Middleware # other middleware... run N::Application
+4.visit http://localhost:3000/metrics, 返回unicorn的各方面的指标。
+实时监控和报警由于unicorn_metrics只提供了查看unicorn性能指标的接口，根据业务的需求我们对其进行了修改，使其可以在装有我们 CloudInsight 探针 的服务器上使用 Cloud Insight Ruby SDK 进行实时回传性能数据，形成dashboard图表同时在服务器出现问题时及时报警。具体数据图表 见下图：
+
+数据图表组成仪表盘示例: https://blog.aisa.top/dashboards.html
+源码见：https://github.com/superiorlu/unicorn_metrics
+小结本文介绍了使用unicorn_metris对Unicorn进行持续监控。 使用Cloud Insight Ruby SDK， 不但可以传输性能数据， 还可以传输自定义的业务数据，将数据以图表的展示出来，并根据需求添加相应的报警服务。
+]]></content>
+      <tags>
+        <tag>unicorn</tag>
+        <tag>performance</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>快速搭建本地HTTP/2服务</title>
+    <url>/2018/12/24/nginx-http2/</url>
+    <content><![CDATA[
+背景
+2015年5月 HTTP/2 标准协议正式发布后，已得到绝大部分的浏览器的支持，但截止发文时使用的网站占比还不到1/3。本文目的是为了快速搭建一个本地HTTP/2服务，以供研发小伙伴开发测试，从而加深对HTTP/2的理解。
+
+环境
+OpenSSL: 1.0.2q
+Nginx: 1.15.7
+
+步骤
+生成本地根证书：
+
+# 使用AES256-bit编码加密生成4096位的根秘钥openssl genrsa -aes256 -out rootCA.key 4096Enter pass phrase for rootCA.key: passwordVerifying - Enter pass phrase for rootCA.key: password
+各参数可以查看man ca 或者 查阅这里。
+
+
+
+
+# 使用根秘钥生成根证书openssl req -x509 -new -nodes -key rootCA.key -sha256 -days 1024 -out rootCA.pemEnter pass phrase for rootCA.key: passwordYou are about to be asked to enter information that will be incorporated...-----Country Name (2 letter code) [AU]:CNState or Province Name (full name) [Some-State]:BeijingLocality Name (eg, city) []:BeijingOrganization Name (eg, company) [Internet Widgits Pty Ltd]:Lovecoding.orgOrganizational Unit Name (eg, section) []:Lovecoding CACommon Name (e.g. server FQDN or YOUR name) []:Lovecoding ROOT CAEmail Address []:Generating a RSA private key
+
+生成本地自签证书
+
+#生成自签秘钥openssl req -new -sha256 -nodes -out server.csr -newkey rsa:2048 -keyout server.key -config server.csr.cnf#生成自签证书openssl x509 -req -in server.csr -CA rootCA.pem -CAkey rootCA.key -CAcreateserial -out server.crt -days 600 -sha256 -extfile v3.ext
+其中server.csr.cnf:[ req ]default_bits       = 2048prompt             = nodefault_md         = sha256distinguished_name = req_distinguished_name[ req_distinguished_name ]C            = CNST           = BeijingL            = BeijingO            = MyOrganizationOU           = MyOrganizationUnitemailAddress = lovecoding@example.comCN           = localhost
+v3.ext:
+authorityKeyIdentifier=keyid,issuerbasicConstraints=CA:FALSEkeyUsage=digitalSignature, nonRepudiation, keyEncipherment, dataEnciphermentsubjectAltName=@alt_names[alt_names]DNS.1=localhost
+
+配置nginx
+
+将server.crt和server.key添加到nginx：server &#123;        listen [::]:443 ssl http2 ipv6only=on;        listen 443 ssl http2;        ssl_certificate /etc/nginx/certs/server.crt;        ssl_certificate_key /etc/nginx/certs/server.key;        ssl_protocols         TLSv1 TLSv1.1 TLSv1.2;        ssl_ciphers           HIGH:!aNULL:!MD5;        ssl_session_cache     shared:SSL:1m;        server_name localhost;        ...
+重启nginx:sudo nginx -tsudo nginx -s reload
+
+信任自签证书
+
+首次打开网页时，会提示证书无效，那么将自签的证书加入信任列表即可:
+
+Mac OS：
+
+sudo security add-trusted-cert -d -r trustAsRoot -k /Library/Keychains/System.keychain server.crt
+
+Ubuntu:
+
+sudo cp server.crt /usr/local/share/ca-certificates/server.crtsudo update-ca-certificates
+其他系统可以查阅这里。
+此时打开浏览器可以看到：
+说明自签证书已有效，并支持HTTP/2服务。
+总结本文介绍了本地快速搭建HTTP/2服务，希望对研发伙伴有所帮助。目前所有代码都已放到local-http2，喜欢的同学可以Star :)。还有HTTP/3草案已出，感兴趣的可以了解一下。
+参考
+local-cert-generator
+OpenSSL Certificate Authority
+How to create csr using Openssl without prompt
+Adding trusted root certificates to the server
+
+]]></content>
+      <tags>
+        <tag>http2</tag>
+        <tag>nginx</tag>
+        <tag>openssl</tag>
+      </tags>
+  </entry>
+  <entry>
+    <title>RubyCritic-一款不错的检测代码质量工具</title>
+    <url>/2016/02/04/rubycirtic/</url>
+    <content><![CDATA[
+最近在开发Cloud Insight API时，发现一个可以检测ruby代码质量的工具-RubyCritic。
+
+RubyCritic 集成 Reek, Flay 和 Flog这3个分析代码的工具，对你的Ruby代码进行静态分析并生成质量报告。
+
+功能介绍
+可以总览你的项目,并且可以对代码打分(百分制)
+
+根据各自的坏味道数量建立文件索引
+
+
+对不同文件按照改动频率、复杂度、重复度和坏味道4个维度进行综合评定代码质量等级
+
+
+
+
+
+
+可以查看具体的类文件中的代码质量问题
+
+
+用法看一下rubycritic(2.7.0)指令$ rubycritic --help Usage: rubycritic [options] [paths]&#125;  -p, --path [PATH]               设置质量报告存放的路径(默认: tmp/rubycritic)   -f, --format [FORMAT]           设置报告格式:                                   html (默认)                                   json                                   console  -s, --minimum-score [MIN_SCORE] 设置最小分数 -m, --mode-ci                   使用CI模式(更快，但仅分析最后一次提交)     --deduplicate-symlinks      基于最后目标去除重复的符号链接     --no-browser                不使用浏览器打开html格式的报告     --suppress-ratings          压制质量评级  -v, --version                   显示版本号 -h, --help                      显示帮助信息
+  运行$ bundle exec rubycritic
+的效果如下图：
+
+  从上图也能看出rubycritic分析代码流程。
+其他用法平时使用guard工具的同学, 可以使用guard-rubycritic, 代码改动时会自动分析你的代码。有兴趣的同学也可以将它集成到Jenkins CI。
+扩展功能在使用rubycritic过程中, 每次都要手动打开浏览器进行查看质量报告，太麻烦了。于是给它添加一个功能
+
+目前仅支持Linux和Mac OSX系统:
+支持Linux浏览器： Firefox（默认）、Chrome和 Chromium
+支持Mac OSX浏览器： Safari（默认）、Chrome和 Firefox
+运行步骤
+修改Gemfile
+gem 'rubycritic', github: 'superiorlu/rubycritic', branch: 'open_with_browser'
+
+
+运行rubycritic -O chrome即可。
+
+
+源代码：https://github.com/superiorlu/rubycritic/tree/open_with_browser
+总结本文简单介绍了rubycritic和用法, 可能某些知识点会有所遗漏，不足之处请大家指正。
+更新(2016.01.29)目前rubycritic已经更新到了2.7.0,  已经默认使用浏览器打开html格式的报告了。:smile:
+]]></content>
+      <tags>
+        <tag>code_style</tag>
+        <tag>rubycritic</tag>
+      </tags>
+  </entry>
+</search>
