@@ -22,3 +22,9 @@ npm run preview
 4. 核对 git diff 和 git status，保留 CNAME，确认后将源稿与生成结果一起提交到 master。上线后复查首页、文章、关于页和搜索。
 
 NexT 主题来自 [hexo-theme-next](https://github.com/next-theme/hexo-theme-next)，保留原署名和主题链接。主题、Font Awesome 与站内搜索的许可文件随公开资源放在 vendor 目录内。
+
+## 小天才 T1 免费试读
+
+独立页位于 [/t1/](https://blog.aisa.top/t1/)，原文在开头和文末分别链接到页面和阅读区。源文件在 `t1/`。常规构建会预渲染正文并生成交互脚本、样式和媒体文件，使用上面的同一套发布流程。安装依赖时需保留开发依赖。
+
+`t1/media.mjs` 只列出已经脱敏的公开图片及前三页 PDF。试读 PDF 更新后请先检查页数、附件和链接，再同步更新 `t1/build.mjs` 里的校验值。原始照片和付费资料请留在仓库外。

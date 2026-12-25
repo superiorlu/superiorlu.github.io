@@ -4,6 +4,7 @@ import { dirname, join } from 'node:path'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
+import { buildTrial } from './t1/build.mjs'
 process.chdir(fileURLToPath(new URL('.', import.meta.url)))
 const out = 'public'
 const read = file => readFileSync(join(out, file), 'utf8')
@@ -23,7 +24,11 @@ include('hexo-generator-searchdb/dist/search.js', 'vendor/search/search.js')
 include('hexo-generator-searchdb/LICENSE', 'vendor/search/LICENSE.txt')
 for (const doc of ['LICENSE.md', 'docs/AUTHORS.md', 'docs/AGPL3.md']) include('hexo-theme-next/' + doc, 'vendor/next/' + doc)
 const articles = readdirSync('source/_posts').filter(n => !n.startsWith('.'))
+const trial = buildTrial(out, files)
 const pages = readdirSync(out, { recursive: true }).filter(p => p.endsWith('index.html'))
+assert.ok(pages.includes(trial))
+const t1Post = read('2026/12/21/xtc-t1-android-12l/index.html')
+for (const link of ['href="/t1/"','href="/t1/#read"']) assert.ok(t1Post.includes(link), link)
 assert.ok(pages.length >= articles.length + 4)
 assert.equal(read('CNAME').trim(), 'blog.aisa.top')
 assert.equal((read('index.html').match(/class="post-title-link"/g) || []).length, articles.length)
@@ -33,7 +38,10 @@ for (const url of results) assert.ok(/^\/[^/]/.test(url) && pages.includes(url.s
 for (const p of pages) {
   let html = read(p).replace(/<ul class="breadcrumb">[\s\S]*?<\/ul>/g,'').replace(/https:\/\/cdnjs.cloudflare.com\/ajax\/libs\/font-awesome\/[\d.]+\/css\/all.min.css/g, '/vendor/fa/css/all.min.css')
     .replace(/https:\/\/cdnjs.cloudflare.com\/ajax\/libs\/hexo-generator-searchdb\/[\d.]+\/search.js/g, '/vendor/search/search.js')
-  for (const test of ['https://ifdian.net/a/NeoLu','编程爱好者','https://theme-next.js.org','/css/neolu.css','/vendor/search/search.js','/vendor/fa/css/all.min.css','</html>']) assert.ok(html.includes(test), p+' missing '+test)
+  const expected = p === trial
+    ? ['href="https://blog.aisa.top/t1/"','id="check"','id="compare"','id="read"','/t1/media/t1-sample.pdf','/2026/12/21/xtc-t1-android-12l/']
+    : ['编程爱好者','https://theme-next.js.org','/css/neolu.css','/vendor/search/search.js','/vendor/fa/css/all.min.css']
+  for (const test of ['https://ifdian.net/a/NeoLu','</html>',...expected]) assert.ok(html.includes(test), p+' missing '+test)
   assert.doesNotMatch(html,/LuYingRui|Rui(?:&#39;|')s Blog|blog\.lovecoding\.org|独立开发者|https:\/\/cdnjs\.cloudflare\.com/)
   for (const [_,file,signature] of html.matchAll(/(?:src|href)="\/(vendor\/[^"]+)" integrity="sha256-([^"]+)"/g)) {
     assert.equal(createHash('sha256').update(readFileSync(join(out,file))).digest('base64'),signature,file)

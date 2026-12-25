@@ -40,3 +40,30 @@ body .site-author-image { width: 58px; height: 58px; border: none; padding: 0; }
   .t1-tests tr > :first-child { width: 5em; }
   .t1-tests th, .t1-tests td { padding: 7px; }
 }
+
+.post-body .t1-trial-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 1.4em 0;
+  padding: 17px 20px;
+  border: 1px solid #c7dfd9;
+  border-radius: 12px;
+  background: #f0f8f5;
+  color: #16584b;
+  line-height: 1.6;
+  text-align: left;
+}
+.t1-trial-link strong { font-size: 17px; }
+.t1-trial-link small { display: block; margin-top: 4px; color: #425e59; font-size: 14px; }
+.t1-trial-link span:last-child { flex: none; font-size: 24px; }
+.post-body .t1-trial-link:hover, .post-body .t1-trial-link:focus-visible {
+  background: #e5f3ee;
+  border-color: #488579;
+  color: #124339;
+}
+@media (max-width: 600px) {
+  .post-body .t1-trial-link { padding: 14px; gap: 8px; }
+  .t1-trial-link strong { font-size: 16px; }
+}

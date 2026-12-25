@@ -31,5 +31,10 @@
       ".": "0.64.0",
       "glob": "15.0.9"
     }
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   }
 }

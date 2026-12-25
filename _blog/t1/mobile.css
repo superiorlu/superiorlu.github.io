@@ -1,0 +1,126 @@
+@media(max-width:1100px){
+ .wrap{width:90%}
+ .herogrid{min-height:464px;padding:52px 0 46px}
+ .visual{min-height:360px}
+ .widedesk{display:none}
+ .figure{bottom:-16px}
+ .checkbox{padding:24px}
+ .scan{width:47px;height:47px}
+ .checkintro{gap:13px}.check p{font-size:13px}
+ .check form{width:44%}
+ .strip button{gap:8px;padding-right:10px;font-size:14px}.strip{gap:10px}
+ .end{padding:38px}
+ .spread{grid-template-columns:48% 46%;gap:6%}
+ .page{width:92%}
+}
+@media(max-width:920px){
+ :root{--bar:68px}
+ .headin{gap:20px}
+ nav{gap:20px}nav a{font-size:14px}
+ .herogrid{grid-template-columns:50% 50%;min-height:428px;padding:42px 0}
+ h1{font-size:4.94vw;margin:17px 0}
+ .herotext p{font-size:15px}
+ .visual{min-height:306px}.product{width:95%}
+ .figure{bottom:-3px}
+ .ctas{gap:10px;margin:24px 0 19px}
+ .btn,.ctas .btn{padding-inline:17px;font-size:14px;gap:8px;height:48px}
+ .byline{gap:10px;font-size:12px}
+ .checkrow{display:grid;grid-template-columns:1fr}
+ .check form{width:100%}.checkintro p{font-size:14px}
+ .section{padding-block:56px}
+ .pair{gap:16px}.pair article{padding:19px}.pair h3{font-size:19px}
+ .strip button{display:grid;grid-template-columns:1fr 19px;row-gap:10px;padding-bottom:14px}.strip div{grid-column:span 2;width:100%;aspect-ratio:1.9}
+ .strip span{padding-left:3px}
+ .bookdesc p{font-size:15px}.chapters{margin-block:22px}
+ .chapters button{gap:12px;padding:12px 15px}.chapters b{font-size:15px}
+ .chapters small{font-size:12px}
+ .page{width:100%}.readbtns{gap:15px}
+ .faq{grid-template-columns:30% 64%;gap:6%}
+ .end{padding:31px;gap:25px}.end p{font-size:13px}.end h2{text-wrap:initial}
+}
+@media(max-width:740px){
+ :root{--bar:62px;scroll-padding-top:calc(var(--bar) + 12px)}
+ .wrap{width:min(89%,540px)}
+ .headin{gap:10px}.brand{font-size:22px;gap:7px}.brand svg{width:29px;height:29px}
+ .headin .afd{margin-left:auto;font-size:13px;padding:0 13px;min-height:44px;height:44px;gap:5px}
+ .headin .afd svg:first-child{width:15px}
+ .hamburger{display:inline-flex;margin-right:-9px}
+ nav{display:none;position:absolute;z-index:8;top:100%;border-top:1px solid #e2e6ef;left:0;width:100%;background:white;box-shadow:0 15px 22px #284d9524;padding:8px 6% 19px}
+ nav.is-open{display:block;animation:reveal .15s}
+ nav a{font-size:16px;min-height:49px}nav a:after{content:"↘";font-size:15px;color:#8094b2;margin-left:auto}
+ .intro{background:radial-gradient(ellipse 83% 42% at 70% 50%,#dae7ff,transparent),linear-gradient(#f7faff,#eef4ff)}
+ .herogrid{display:flex;flex-direction:column;padding:38px 0 22px;align-items:stretch}
+ .eyebrow{font-size:12px}
+ h1{font-size:clamp(34px,9.85vw,54px);letter-spacing:-.045em;line-height:1.15;margin:13px 0 14px}
+ .herotext p{max-width:32em;font-size:15px;line-height:1.75;text-wrap:pretty}.zoomed .viewerimg,.zoomed .viewerimg.paper{width:max(165%,635px)}
+ .ctas{gap:11px;margin:21px 0 16px}
+ .ctas .btn{height:47px;font-size:15px;padding-inline:clamp(13px,4.1vw,21px);flex:1 1 auto}
+ .byline{font-size:12px;gap:11px}
+ .visual{height:auto;min-height:0;margin-top:14px;display:flex;flex-direction:column}
+ .mesh{inset:-4% -20%;background-size:22px 22px}
+ .product{width:82%;margin:7.5% 0 0 0}
+ .figure{position:static;margin-top:6%;width:100%;gap:14px;justify-content:center}
+ .figure button{font-size:12px}
+ .check{padding:0 0 17px}
+ .checkbox{padding:19px;border-radius:16px}
+ .scan{width:40px;height:40px;border-radius:12px}.scan svg{width:23px}
+ .checkintro{display:grid;grid-template-columns:40px 1fr;gap:8px 11px}.checkintro>div:nth-child(2){display:contents}
+ .check h2{font-size:20px}.checkintro p{grid-column:1/-1;margin-top:0;font-size:13px}
+ .checkrow{gap:14px}
+ .check form{gap:8px}
+ .check form .btn{height:46px;padding-inline:14px;gap:4px;font-size:14px}
+ .check input:not([type=radio]){padding-inline:12px;height:46px}
+ .check input::placeholder{font-size:13px;letter-spacing:-.02em}
+ .checknote{align-items:flex-start;font-size:11px;line-height:1.6;margin:11px 0 0 2px;gap:4px}
+ .checknote svg{margin-top:1px}
+ .resrow{gap:5px}.resrow h3{font-size:16px}.resrow .plain{font-size:13px}
+ .results{margin-top:17px;padding-top:8px}
+ .questions{gap:16px;flex-direction:column;align-items:stretch;margin:17px 0}
+ fieldset div{gap:5px}fieldset label{padding-inline:7px;font-size:13px;flex:1;white-space:nowrap}
+ fieldset:first-child label:first-child{flex:1.6}
+ .section{padding-block:44px}
+ h2{font-size:26px;letter-spacing:-.025em}
+ .sectiontop{display:grid;gap:15px;margin-bottom:17px}
+ .switch{padding:3px;justify-self:start}.switch button{flex:none;height:44px;font-size:14px}
+ .storyline{font-size:14px;margin:0 0 18px}.pair{grid-template-columns:1fr}
+ .pair article{border-radius:16px}.pair p{font-size:14px;line-height:1.78}
+ .cardhead{margin-bottom:14px;font-size:12px}.cardhead b{font-size:13px}
+ .pair h3{font-size:18px;margin:16px 0 7px}
+ .strip{grid-template-columns:1fr 1fr;margin-top:14px}
+ .hint{font-size:12px;line-height:1.6}
+ .spread{display:flex;flex-direction:column;gap:30px;align-items:stretch}
+ .bookdesc h2{margin-block:14px}.bookdesc p{font-size:14px}
+ .chapters button{padding:13px 15px;gap:16px}.chapters{gap:8px;margin-block:18px}
+ .readbtns{gap:23px}
+ .reader{padding-inline:5%}.turn{margin-top:14px}
+ .faq{display:flex;flex-direction:column;gap:10px}
+ .faq h2{margin:0 0 12px}.faq p{font-size:14px}.faq>div>p{max-width:none}
+ summary{font-size:16px;min-height:59px;line-height:1.6;padding-block:12px}
+ .end{display:grid;gap:24px;padding:26px;border-radius:17px}.end h2{font-size:21px;line-height:1.5;text-wrap:initial}.end h2 span{display:block}
+ .end p+p{margin-top:6px}
+ .endbtn{justify-items:start;gap:10px}
+ .endbtn strong{font-size:22px}.endbtn .afd{font-size:15px;width:100%}.endbtn>small{justify-self:center}
+ footer{padding-block:25px}
+ .viewbar,.viewtop{width:90%;gap:8px;font-size:14px}
+ .viewbar{flex-direction:column;font-size:13px;text-align:center}
+}
+@media(max-width:383px){
+ .wrap{width:91%}.headin{gap:4px}
+ .ctas .btn{padding-inline:12px;font-size:14px}
+ .herogrid{padding-top:28px}
+ .herotext p{font-size:14px}
+ .checkbox{padding:15px}
+ .check form .btn{padding-inline:10px}.check form .btn svg{display:none}
+ .check input:not([type=radio]){padding-inline:9px}
+ .check input::placeholder{font-size:12px}
+ .results h3 svg{display:none}
+ fieldset label{font-size:12px;padding-inline:5px}
+ .byline{font-size:11px}
+ .readbtns{gap:15px}.readbtns .btn{padding-inline:12px}
+ .chapters button{gap:12px;padding-inline:12px}.chapters b{font-size:14px}
+}
+@media(pointer:coarse){.switch button{min-height:44px}.headin .afd{min-height:44px}}
+@media(max-width:383px){
+ footer .brand{font-size:16px;gap:4px}footer .brand svg{width:21px}
+ footer .plain{font-size:12px;gap:3px}
+}
