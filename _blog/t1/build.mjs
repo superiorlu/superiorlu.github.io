@@ -4,7 +4,7 @@ import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import assert from 'node:assert/strict'
-import { ASSETS } from './media.mjs'
+import { ASSETS, PREVIEWS } from './media.mjs'
 
 const require = createRequire(import.meta.url)
 const digest = file => createHash('sha256').update(readFileSync(file)).digest('hex')
@@ -26,7 +26,7 @@ function articleHTML() {
 export function buildTrial(out, files) {
   const directory = join(out, 't1')
   mkdirSync(join(directory, 'media'), { recursive: true })
-  for (const url of Object.values(ASSETS)) {
+  for (const url of [...Object.values(ASSETS), ...Object.values(PREVIEWS)]) {
     const file = url.slice(1)
     copyFileSync(file, join(out, file))
     files.add(file)

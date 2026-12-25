@@ -1,5 +1,5 @@
 import {useState,useRef,useEffect} from 'react';
-import {ASSETS} from './media.mjs';
+import {ASSETS,PREVIEWS} from './media.mjs';
 
 export function useNumber(key,limit){
  const name='neolu.t1.trial.'+key;
@@ -67,7 +67,9 @@ export function Nav(){
 }
 export function Picture({item,eager=false}){
  const {id,alt,area}=item;
- const image=<img loading={eager?'eager':'lazy'} decoding="async" alt={alt} src={ASSETS[id]}/>;
+ const src=eager ? ASSETS[id] : PREVIEWS[id] ?? ASSETS[id];
+ const priority=eager||id.startsWith('page')?'high':'low';
+ const image=<img loading={eager?'eager':'lazy'} fetchPriority={priority} decoding="async" alt={alt} src={src}/>;
  return area?<div className={'crop '+area}>{image}</div>:image;
 }
 

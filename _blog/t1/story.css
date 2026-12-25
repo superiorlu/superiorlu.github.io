@@ -48,7 +48,7 @@ button:hover .expand{background:var(--blue)}
 .reader{display:grid;justify-items:center;align-items:center}
 .page{width:min(80%,390px);position:relative;aspect-ratio:1368/1933;border-radius:3px;background:white;box-shadow:0 2px 5px #23416513,0 22px 50px -12px #1e2c543b;transition:transform .22s}
 .page:hover{cursor:zoom-in;transform:translateY(-4px)}
-.page img{width:100%;display:block;border-radius:3px}
+.page img{width:100%;aspect-ratio:1368/1933;object-fit:contain;display:block;border-radius:3px}
 .turn,.viewbar>div,.viewtop>div{display:flex;align-items:center;justify-content:center;gap:12px}
 .turn{margin-top:20px;color:#2a3c60}
 .count{font-variant-numeric:tabular-nums;font-size:14px;font-weight:550;letter-spacing:.06em;white-space:nowrap}
